@@ -11,7 +11,7 @@
   ],
   "headers": [
     {
-      "source": "/.well-known/matrix/client",
+      "source": "/.well-known/matrix/:path*",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",
