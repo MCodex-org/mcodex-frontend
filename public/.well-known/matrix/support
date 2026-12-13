@@ -1,0 +1,8 @@
+{
+  "contacts": [
+    {
+      "matrix_id": "@froggo:mcodex.org",
+      "role": "m.role.admin"
+    }
+  ]
+}
