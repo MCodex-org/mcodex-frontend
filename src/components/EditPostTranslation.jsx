@@ -129,6 +129,7 @@ const EditPostTranslation = ({ postId, lang }) => {
             <option value="zh">简体中文</option>
             <option value="tr">Türkçe</option>
             <option value="es" hidden>Español</option>
+            <option value="lt">Lietuvių</option>
           </select>
           <p className="validator-hint">{t("gen.required")}</p>
         </div>

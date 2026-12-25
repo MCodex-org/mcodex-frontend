@@ -12,7 +12,8 @@ const LanguageSelector = () => {
     { code: "en", name: "English" },
     //{ code: "ru", name: "Русский" },
     { code: "zh", name: "简体中文" },
-    { code: "tr", name: "Türkçe"}
+    { code: "tr", name: "Türkçe"},
+    { code: "lt", name: "Lietuvių"}
   ]
 
   return (
