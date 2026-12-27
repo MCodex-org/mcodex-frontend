@@ -1,6 +1,6 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useFetchPost, useVote } from "../hooks/usePosts";
-import { MessageCircle, Share2 } from "lucide-react";
+import { MessagesSquare, Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { Carousel, Categories, Credits, Designers, Output, Schems, Tags, Versions, Wdl, Vote } from "../components/PostComponents";
 import { useAuthStore } from "../stores/authStore";
@@ -51,9 +51,8 @@ const PostPage = () => {
             {post?.translation?.title}
             {post?.recommended && <div className="badge badge-info mx-2">{t("gen.recommended")}</div>}
           </div>
-          <div className="flex gap-3 my-4">
+          <div className="flex flex-wrap items-center gap-3 my-4 md:me-8">
             <Vote initialCount={post?.cached_vote_count} initialVote={post?.vote} onVote={vote} />
-            <button className="flex p-2 rounded-full bg-base-300 shadow-2xl gap-2 cursor-pointer"><MessageCircle />{/*post?.cached_comment_count*/}{t("post.disabled")}</button>
             <button
               className="flex p-2 rounded-full bg-base-300 shadow-2xl gap-2 cursor-pointer"
               onClick={() => {
@@ -63,6 +62,9 @@ const PostPage = () => {
             >
               <Share2 />{t("post.share")}
             </button>
+            <Link to={`/posts/${postId}/forum`} className="btn btn-primary ms-auto gap-2 shadow-sm">
+              <MessagesSquare size={20} />Farm forum
+            </Link>
           </div>
           <div
             className="prose max-w-none my-8 me-8"

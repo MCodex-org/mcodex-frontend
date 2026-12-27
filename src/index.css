@@ -104,3 +104,15 @@
     margin: 2rem 0;
   }
 }
+
+/* Tiptap renders a .ProseMirror element. Scope the shorter reply editor to forums
+   so farm-description editors keep their existing height. */
+.forum-editor .ProseMirror {
+  min-height: 180px;
+}
+
+/* Restore a visible keyboard-focus outline inside the forum editor. */
+.forum-editor .ProseMirror:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

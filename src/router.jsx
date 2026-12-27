@@ -18,6 +18,10 @@ import AddTranslationPage from "./pages/AddTranslationPage.jsx";
 import ExtraPage from "./pages/ExtraPage.jsx";
 import ExtraPostPage from "./pages/ExtraPostPage.jsx";
 
+import ForumsPage from "./pages/ForumsPage.jsx";
+import CreateForumPage from "./pages/CreateForumPage.jsx";
+import ForumThreadPage from "./pages/ForumThreadPage.jsx";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -26,6 +30,11 @@ const router = createBrowserRouter([
       { index: true, element: <Navigate to="/posts" replace /> },
       { path: "posts", element: <PostsPage /> },
       { path: "posts/:id", element: <PostPage /> },
+      // Public list/detail pages; creating a question requires a session and profile.
+      { path: "posts/:id/forum", element: <ForumsPage /> },
+      { path: "forums", element: <ForumsPage /> },
+      { path: "forums/new", element: <AuthGuard><CreateForumPage /></AuthGuard> },
+      { path: "forums/:id", element: <ForumThreadPage /> },
       { path: "dashboard", element: <AuthGuard><DashboardPage /></AuthGuard> },
       { path: "createpost", element: <AuthGuard><CreatePostPage /></AuthGuard> },
       { path: "addtranslation/:id", element: <AuthGuard><AddTranslationPage /></AuthGuard> },

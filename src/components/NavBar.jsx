@@ -73,6 +73,7 @@ const NavBar = () => {
             <label htmlFor="my-drawer-1" aria-label="close sidebar" className="drawer-overlay"></label>
             <ul className="menu bg-base-200 min-h-full w-80 p-4">
               <li><Link to="/posts">{t("gen.posts")}</Link></li>
+              <li><Link to="/forums">Forums</Link></li>
               <li>
                 <a>{t("gen.tools")}</a>
                 <ul className="p-2">
@@ -137,6 +138,7 @@ const NavBar = () => {
         <div className="hidden lg:flex">
           <ul className="menu menu-horizontal px-1">
             <li><Link to="/posts">{t("gen.posts")}</Link></li>
+              <li><Link to="/forums">Forums</Link></li>
             <li>
               <details>
                 <summary>{t("gen.tools")}</summary>
