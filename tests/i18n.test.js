@@ -19,10 +19,15 @@ for (const lang of Object.keys(languages)) {
     }
   });
 
-  test(`${lang} includes each policy page`, () => {
-    for (const key of Object.keys(policies.en)) {
-      assert.ok(policies[lang][key].intro.trim(), key);
-      assert.ok(policies[lang][key].sections.length, key);
+  test(`${lang} includes every policy section and paragraph`, () => {
+    for (const [key, english] of Object.entries(policies.en)) {
+      const { intro, sections } = policies[lang][key];
+      assert.ok(intro.trim(), key);
+      assert.equal(sections.length, english.sections.length, key);
+      for (const [index, section] of sections.entries()) {
+        assert.equal(section.length, english.sections[index].length, section[0]);
+        assert.ok(section.every(text => text.trim()), section[0]);
+      }
     }
   });
 }

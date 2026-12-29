@@ -4,7 +4,7 @@ import { ContactLink, PolicyLinks } from "@/components/SiteLinks";
 import { policies } from "@/i18n/policies";
 
 const icons = { terms: FileText, privacy: ShieldCheck, cookies: Cookie };
-const updated = new Date("2026-12-29T00:00:00Z");
+const updated = new Date("2026-12-30T00:00:00Z");
 
 export default function PolicyPage({ policy }) {
   const { t, i18n } = useTranslation();
