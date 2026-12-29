@@ -52,12 +52,9 @@ const fetchDownloads = async (postId) => {
       throw new Error(response.data.message || "Failed to fetch post");
     }
     
-    console.log(response.data.data);
     return response.data.data;
   } catch (err) {
     const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
     throw new Error(errMsg);
   }
 };
@@ -101,6 +98,7 @@ export const useFetchPost = (postId, lang) => {
   const user = useAuthStore(state => state.user);
   return useQuery({
     queryKey: ["post", postId, user, lang],
+    staleTime: 0,
     queryFn: ({ signal }) => fetchPost(postId, lang, signal),
     retry: (failures, error) => error.response?.status !== 404 && failures < 1,
     enabled: !!postId
@@ -108,8 +106,10 @@ export const useFetchPost = (postId, lang) => {
 };
 
 export const useFetchDownloads = (postId) => {
+  const user = useAuthStore(state => state.user);
   return useQuery({
-    queryKey: ["downloads", postId],
+    queryKey: ["downloads", postId, user],
+    staleTime: 0,
     queryFn: () => fetchDownloads(postId),
     retry: 1
   });

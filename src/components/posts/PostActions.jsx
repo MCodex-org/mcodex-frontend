@@ -38,8 +38,7 @@ export function PostActions({ post }) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-      <Vote post={post} />
-      <ShareLink />
+      {post.approval_status === 1 && <><Vote post={post} /><ShareLink /></>}
       <Button asChild variant="outline" className="max-sm:ml-auto">
         <Link to={`/posts/${post.id}/forum`}><MessagesSquare />{t("browser.farmForum")}</Link>
       </Button>
