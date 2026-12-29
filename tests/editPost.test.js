@@ -28,10 +28,12 @@ test("editor prefers a linked translation then locale, English or any available 
 
 test("unchanged fields are omitted and empty selections can be saved explicitly", () => {
   assert.deepEqual(postChanges(original, { ...shared, tags: [2, 1] }, translations), {});
-  const next = { ...shared, versions: [], video_urls: [""], designers: "", allow_changes: false };
-  assert.deepEqual(postChanges(original, next, translations), {
-    versions: [], video_urls: [], designers: "", allow_changes: false,
+  const next = { ...shared, subs: [], tags: [], versions: [], video_urls: [""], designers: "", allow_changes: false };
+  const cleared = postChanges(original, next, translations);
+  assert.deepEqual(cleared, {
+    subs: [], tags: [], versions: [], video_urls: [], designers: "", allow_changes: false,
   });
+  assert.deepEqual(editErrors(cleared, next), { languages: {}, errors: {} });
   const missing = editDraft({ ...post, translations: [] });
   const changes = postChanges(missing, { ...missing.shared, allow_changes: false }, {});
   assert.deepEqual(changes, { allow_changes: false });

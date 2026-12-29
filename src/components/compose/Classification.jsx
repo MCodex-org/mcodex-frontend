@@ -8,7 +8,7 @@ import { Input } from "../ui/input";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Field, Panel } from "./Fields";
 
-function Selector({ name, groups, itemKey, selected, change, error, icon }) {
+function Selector({ name, groups, itemKey, selected, change, icon }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const versions = name === "versions";
@@ -23,12 +23,11 @@ function Selector({ name, groups, itemKey, selected, change, error, icon }) {
     ? selected.filter(id => !ids.includes(id)) : [...new Set([...selected, ...ids])]);
 
   return (
-    <Field name={name} error={error}>
+    <Field name={name}>
       <Dialog onOpenChange={() => setSearch("")}>
         <DialogTrigger asChild>
-          <Button type="button" variant="outline" className="h-11 w-full justify-start bg-background/40 font-normal"
-            aria-invalid={!!error}>
-            {icon}{label}{!versions && <span className="text-highlight">*</span>}
+          <Button type="button" variant="outline" className="h-11 w-full justify-start bg-background/40 font-normal">
+            {icon}{label}
             <span className="ml-auto text-xs text-muted-foreground">{selected.length || ""}</span><ChevronDown />
           </Button>
         </DialogTrigger>
@@ -77,16 +76,16 @@ function Selector({ name, groups, itemKey, selected, change, error, icon }) {
   );
 }
 
-export function Classification({ draft, errors, change }) {
+export function Classification({ draft, change }) {
   const { t } = useTranslation();
   const { categories, tags, versions, loaded, fetchMetaData } = useMetaStore();
   return (
     <Panel title={t("compose.classify")} icon={<Tags />}>
       {!loaded ? <Button type="button" variant="outline" onClick={() => fetchMetaData()}>{t("browser.retry")}</Button> :
         <div className="space-y-3">
-          <Selector name="subs" itemKey="subcategories" groups={categories} error={errors.subs} icon={<FolderOpen />}
+          <Selector name="subs" itemKey="subcategories" groups={categories} icon={<FolderOpen />}
             selected={draft.subs} change={change} />
-          <Selector name="tags" itemKey="tags" groups={tags} error={errors.tags} icon={<Tags />}
+          <Selector name="tags" itemKey="tags" groups={tags} icon={<Tags />}
             selected={draft.tags} change={change} />
           <Selector name="versions" itemKey="versions" groups={versions} icon={<Layers />}
             selected={draft.versions} change={change} />

@@ -43,8 +43,6 @@ export function postErrors(draft, translationOnly = false) {
 export function sharedPostErrors(draft) {
   const errors = {};
   if (!draft.images.length) errors.images = "create_post.image_required";
-  if (!draft.subs.length) errors.subs = "create_post.category_required";
-  if (!draft.tags.length) errors.tags = "create_post.tag_required";
   if (!draft.schems.length && !draft.wdl.length) errors.downloads = "compose.downloadHint";
   if (draft.video_urls.some(url => url.trim() && !videoSource(url.trim()))) errors.videos = "compose.invalidVideo";
   if (draft.designers.split(",").some(name => [...name.trim()].length > 32)) errors.designers = "compose.longName";

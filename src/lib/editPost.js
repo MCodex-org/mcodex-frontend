@@ -58,7 +58,7 @@ export function editErrors(changes, shared) {
   // Legacy posts can have incomplete metadata. Validate the portions being changed.
   const errors = {};
   const invalid = sharedPostErrors(shared);
-  for (const [field, key] of Object.entries({ images: "images", subs: "subs", tags: "tags", videos: "video_urls", designers: "designers" })) {
+  for (const [field, key] of Object.entries({ images: "images", videos: "video_urls", designers: "designers" })) {
     if (invalid[field] && key in changes) errors[field] = invalid[field];
   }
   if (invalid.downloads && (changes.schems || changes.wdl)) errors.downloads = invalid.downloads;

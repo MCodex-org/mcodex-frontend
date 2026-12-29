@@ -37,10 +37,18 @@ test("add translation requires no attachments, tags or versions", () => {
   assert.ok(postErrors({ ...tr, description_html: "铁".repeat(3000) }, true).description);
 });
 
+test("categories and tags can be omitted independently or together", () => {
+  for (const selection of [{ tags: [] }, { subs: [] }, { tags: [], subs: [] }]) {
+    const draft = { ...post, ...selection };
+    assert.deepEqual(postErrors(draft), {});
+    const data = postFormData(draft);
+    assert.deepEqual(data.getAll("subs"), draft.subs.map(String));
+    assert.deepEqual(data.getAll("tags"), draft.tags.map(String));
+  }
+});
+
 test("only supported videos and complete posts are accepted", () => {
   assert.ok(postErrors({ ...post, images: [] }).images);
-  assert.ok(postErrors({ ...post, tags: [] }).tags);
-  assert.ok(postErrors({ ...post, subs: [] }).subs);
   assert.ok(postErrors({ ...post, wdl: [] }).downloads);
   assert.ok(postErrors({ ...post, video_urls: ["not a link"] }).videos);
   const withVideo = { ...post, video_urls: ["", "https://youtu.be/abcdefghijk"], has_tutorial: true };
