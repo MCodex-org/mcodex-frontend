@@ -126,6 +126,31 @@ export const useFetchDashboard = (params) => {
   });
 };
 
+export function usePostVisibility(id) {
+  const queryClient = useQueryClient();
+  const user = useAuthStore(state => state.user);
+  return useMutation({
+    mutationFn: async unlisted => {
+      const { data } = await axios.put(`${BASE_URL}/api/posts/${id}/visibility`, { unlisted });
+      if (!data.success) throw new Error(data.message);
+      return data.data;
+    },
+    onSuccess: async saved => {
+      const dashboard = {
+        queryKey: ["dashboard", user],
+        predicate: query => query.state.data?.some(post => post.id === id),
+      };
+      await queryClient.cancelQueries(dashboard);
+      queryClient.setQueriesData(dashboard, posts =>
+        posts.map(post => post.id === id ? { ...post, unlisted: saved.unlisted } : post)
+      );
+      for (const queryKey of [["posts"], ["post", id], ["forums", "list"]]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
+    },
+  });
+}
+
 export const useDeletePost = () => {
   const queryClient = useQueryClient();
   return useMutation({

@@ -86,7 +86,7 @@ export default function DashboardPage() {
       </ProfileHeader>
       <section className="page-width" aria-labelledby="dashboard-posts">
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-4 py-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:py-6">
-          <h2 id="dashboard-posts" className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:gap-3 sm:text-2xl">
+          <h2 id="dashboard-posts" className="flex items-center gap-2 text-xl font-semibold tracking-tight max-[380px]:text-lg sm:gap-3 sm:text-2xl">
             {t("browser.myPosts")}
             {!isPending && !isError && <span aria-live="polite" className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium text-foreground/80">{count}</span>}
           </h2>
@@ -96,8 +96,8 @@ export default function DashboardPage() {
               options={options} value={status.value} onChange={value => update({ status: value })}
               className="h-10 max-w-[47%] max-sm:gap-1 max-sm:has-[>svg]:px-2 max-[380px]:[&>svg:first-child]:hidden" />
           </div>
-          <Button asChild className="h-10">
-            <Link to="/createpost"><Plus />{t("browser.newPost")}</Link>
+          <Button asChild className="h-10 max-[380px]:has-[>svg]:px-2.5 max-[380px]:text-xs">
+            <Link to="/createpost"><Plus className="max-[380px]:hidden" />{t("browser.newPost")}</Link>
           </Button>
         </div>
         {isPending ? <Loading className="min-h-[42vh]" /> : isError ? (
