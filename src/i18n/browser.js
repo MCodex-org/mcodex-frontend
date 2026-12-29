@@ -1,4 +1,3 @@
-// Labels for the new posts browser, alongside the shared locales submodule.
 export const browser = {
   en: {
     welcomeBack: "Welcome back",
@@ -175,5 +174,28 @@ export const browser = {
     failed: "Nepavyko įkelti įrašų", filesFailed: "Nepavyko įkelti atsisiuntimų",
     noTags: "Atitinkančių žymų nėra", loading: "Įkeliama", previous: "Ankstesnis puslapis", next: "Kitas puslapis",
     onlyLanguage: "Tik pasirinkta kalba", firstPage: "Grįžti į pirmą puslapį", any: "Visi",
+  },
+};
+
+export const home = {
+  en: {
+    heading: "Share & Discover Builds",
+    sub_heading: "Discover and share Minecraft schematics in one simple, organized archive built for the community.",
+    explore_posts: "Explore posts",
+  },
+  zh: {
+    heading: "探索与分享设计",
+    sub_heading: "在为社区打造的简洁归档平台中，探索并分享我的世界设计",
+    explore_posts: "探索设计",
+  },
+  tr: {
+    heading: "Tasarımları Keşfet",
+    sub_heading: "Minecraft şematiklerinin bir numaralı adresi.",
+    explore_posts: "Paylaşımlara Git",
+  },
+  lt: {
+    heading: "Dalinkitės ir atraskite kūrinius",
+    sub_heading: "Atraskite ir dalinkitės Minecraft schematikomis viename paprastame, tvarkingame bendruomenės archyve.",
+    explore_posts: "Naršyti įrašus",
   },
 };

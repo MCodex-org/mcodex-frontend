@@ -36,3 +36,22 @@ export const site = {
     missingHint: "Nuoroda galėjo pasenti arba puslapis buvo perkeltas. Ieškok statinio arba naršyk bendruomenės įrašus.",
   },
 };
+
+export const footer = {
+  en: {
+    copyright: "Copyright",
+    all_rights_reserved: "All rights reserved",
+  },
+  zh: {
+    copyright: "版权",
+    all_rights_reserved: "版权所有",
+  },
+  tr: {
+    copyright: "Copyright",
+    all_rights_reserved: "Bütün Haklar Korunuyor",
+  },
+  lt: {
+    copyright: "Autorių teisės",
+    all_rights_reserved: "Visos teisės saugomos",
+  },
+};

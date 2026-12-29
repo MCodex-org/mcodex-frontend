@@ -6,8 +6,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { getTheme, setTheme } from "@/lib/theme";
-
-const languages = { en: "English", zh: "简体中文", tr: "Türkçe", lt: "Lietuvių" };
+import { languages } from "@/i18n/resources";
 
 export function LanguageSelector() {
   const { t, i18n } = useTranslation();

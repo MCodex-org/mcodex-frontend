@@ -1,3 +1,0 @@
-[submodule "src/i18n/locales"]
-	path = src/i18n/locales
-	url = https://github.com/MCodex-org/mcodex-locales.git
