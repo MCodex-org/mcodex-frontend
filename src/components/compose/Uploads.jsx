@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Box, Download, Earth, ImagePlus, Images, Plus, X } from "lucide-react";
@@ -9,7 +10,7 @@ export function DraftImage({ file, className, decorative = false }) {
   const image = useRef(null);
   useEffect(() => {
     if (file.stored) {
-      image.current.src = import.meta.env.VITE_CDN_URL + "/" + encodeURIComponent(file.stored);
+      image.current.src = mediaUrl(file.stored);
       return;
     }
     const url = URL.createObjectURL(file);

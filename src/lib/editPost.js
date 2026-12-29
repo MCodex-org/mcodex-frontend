@@ -1,3 +1,4 @@
+import { mediaName } from "./media.js";
 import { postErrors, sharedPostErrors, translationData } from "./createPost.js";
 
 const fileColumns = { images: "image_urls", schems: "schem_urls", wdl: "wdl_urls" };
@@ -11,7 +12,7 @@ export function editDraft(post) {
   };
   for (const key of [...flags, ...selections]) shared[key] = post[key];
   for (const [key, column] of Object.entries(fileColumns)) {
-    shared[key] = (post[column] ?? []).map(stored => ({ stored, name: stored.replace(/^\d+-/, "") }));
+    shared[key] = (post[column] ?? []).map(stored => ({ stored, name: mediaName(stored, post.file_names) }));
   }
   const translations = Object.fromEntries(post.translations.map(tr => [
     tr.lang, { ...tr, credits: tr.credits ?? "", output: tr.output ?? "" },

@@ -1,3 +1,5 @@
+import { mediaUrl } from "./media.js";
+
 const site = "https://mcodex.org";
 const pages = new Map([
   ["/posts", ["Minecraft schematics and builds", "Discover Minecraft farms and technical builds. Browse by version, compare outputs and download schematics or world saves."]],
@@ -47,7 +49,7 @@ export async function pageMetadata(pathname, { api, cdn, signal } = {}) {
         : data.description || (kind === "u" ? `Browse Minecraft builds by ${title}.` : fallback.description),
       canonical: site + path,
       type: kind === "u" ? "profile" : "article",
-      image: data.image && cdn ? cdn.replace(/\/+$/, "") + "/" + encodeURIComponent(data.image) : fallback.image,
+      image: data.image && cdn ? mediaUrl(data.image, cdn) : fallback.image,
     };
   } catch {
     // The app can still load independently when the metadata service is unavailable.

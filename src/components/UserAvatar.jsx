@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media";
 import { UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ export function UserAvatar({ profile, size, className, previewUrl, onPreviewErro
   return (
     <Avatar size={size} className={className}>
       {(previewUrl || profile?.avatar_url) && (
-        <AvatarImage src={previewUrl || `${import.meta.env.VITE_CDN_URL}/${profile.avatar_url}`}
+        <AvatarImage src={previewUrl || mediaUrl(profile.avatar_url)}
           onLoadingStatusChange={status => {
             if (previewUrl && status === "error") onPreviewError?.();
           }}

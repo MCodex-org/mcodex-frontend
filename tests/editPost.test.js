@@ -60,3 +60,11 @@ test("new attachments can precede retained files without uploading stored object
   assert.equal(data.has("schems"), false);
   assert.ok(editErrors({ schems: [] }, { ...shared, schems: [] }).errors.downloads);
 });
+
+test("the editor displays original names but submits keys for reordered media", () => {
+  const key = "images/cover.webp";
+  const draft = editDraft({ ...post, image_urls: [key, "123-old.png"], file_names: { [key]: "小屋.png" } });
+  assert.deepEqual(draft.shared.images.map(file => file.name), ["小屋.png", "old.png"]);
+  const next = { ...draft.shared, images: draft.shared.images.toReversed() };
+  assert.deepEqual(postChanges(draft, next, draft.translations), { images: ["123-old.png", key] });
+});

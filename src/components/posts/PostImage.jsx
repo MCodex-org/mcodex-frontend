@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media";
 import { useState } from "react";
 import { Boxes, ImageOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +15,7 @@ export function PostImage({ file, external = false, alt = "", large = false, bac
       </span>
     ) : <Boxes className="size-10 text-muted-foreground" />;
   }
-  const src = external ? file : import.meta.env.VITE_CDN_URL + "/" + encodeURIComponent(file);
+  const src = external ? file : mediaUrl(file);
   const loading = large ? "eager" : "lazy";
   return (
     <>

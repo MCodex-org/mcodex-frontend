@@ -56,3 +56,11 @@ test("missing public metadata and API failures leave a usable, unindexed page", 
     fetch.mock.restore();
   }
 });
+
+test("CDN preview URLs preserve folders and encode each segment", async ctx => {
+  ctx.mock.method(globalThis, "fetch", async () => Response.json({
+    data: { title: "Farm", image: "images/cover #1.webp" },
+  }));
+  const meta = await pageMetadata("/posts/farm", env);
+  assert.equal(meta.image, "https://cdn.example.com/images/cover%20%231.webp");
+});

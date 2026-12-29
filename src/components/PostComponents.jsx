@@ -152,8 +152,8 @@ export function DownloadPanel({ post }) {
         </div>
       ) : count ? (
         <div className="space-y-3">
-          <FileGroup files={post.schem_urls} schematics />
-          <FileGroup files={post.wdl_urls} />
+          <FileGroup names={post.file_names} files={post.schem_urls} schematics />
+          <FileGroup names={post.file_names} files={post.wdl_urls} />
         </div>
       ) : <p className="pb-3 text-sm text-muted-foreground">{t("post.no_downloads")}</p>}
     </section>

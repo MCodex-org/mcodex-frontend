@@ -1,3 +1,4 @@
+import { mediaName, mediaUrl } from "@/lib/media";
 import { useState } from "react";
 import { Box, Download, Earth, ExternalLink, ScanEye } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,7 @@ function openSchematic(viewer, url) {
   window.open(viewer.value + encodeURIComponent(url), "_blank", "noopener,noreferrer");
 }
 
-export function FileGroup({ files, schematics = false, label }) {
+export function FileGroup({ files, names, schematics = false, label }) {
   const { t } = useTranslation();
   const [choosingFor, setChoosingFor] = useState(null);
 
@@ -39,8 +40,8 @@ export function FileGroup({ files, schematics = false, label }) {
         {label || t(schematics ? "gen.schematics" : "gen.world_download")}
       </h3>
       {files.map(file => {
-        const url = file.url || import.meta.env.VITE_CDN_URL + "/" + encodeURIComponent(file);
-        const name = file.name || file.replace(/^\d+-/, "");
+        const url = file.url || mediaUrl(file);
+        const name = file.name || mediaName(file, names);
         const choosing = schematics && choosingFor === url;
         return (
           <div key={url} className="border-t border-border py-3">
@@ -95,8 +96,8 @@ function Files({ postId }) {
   }
   return (
     <>
-      <FileGroup files={data.schem_urls} schematics />
-      <FileGroup files={data.wdl_urls} />
+      <FileGroup names={data.file_names} files={data.schem_urls} schematics />
+      <FileGroup names={data.file_names} files={data.wdl_urls} />
     </>
   );
 }
