@@ -1,9 +1,8 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "./theme.css";
 @plugin "@tailwindcss/typography";
-
-@import "filepond/dist/filepond.min.css";
-@import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css";
 
 @theme {
   --breakpoint-3xl: 120rem; /* 1920px */
@@ -11,46 +10,12 @@
   --breakpoint-5xl: 240rem; /* 3840px */
 }
 
-.image-pond .filepond--item {
-  width: calc(100% - 0.5em);
-}
-
-/* 2 columns */
-@media (min-width: 40em) {
-  .image-pond .filepond--item {
-    width: calc(50% - 0.5em);
-  }
-}
-
-/* 3 columns */
-@media (min-width: 60em) {
-  .image-pond .filepond--item {
-    width: calc(33.333% - 0.5em);
-  }
-}
-
-/* 4 columns */
-@media (min-width: 80em) {
-  .image-pond .filepond--item {
-    width: calc(25% - 0.5em);
-  }
-}
-
-/* 5 columns */
-@media (min-width: 100em) {
-  .image-pond .filepond--item {
-    width: calc(20% - 0.5em);
-  }
-}
-
-/* editor.css or global.css */
 .ProseMirror {
-  min-height: 320px;   /* ensures the editable area is large */
+  min-height: 320px;
   padding: 0.75rem;
-  outline: none;       /* removes default focus outline; keep accessible focus styles if you want */
-
-  box-shadow: 0 0 0 1px var(--input-color);
-  border-radius: var(--radius-field);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-input);
+  border-radius: var(--radius-md);
 }
 
 /* Basic editor styles */
@@ -100,19 +65,12 @@
 
   hr {
     border: none;
-    border-top: 1px solid var(--gray-2);
+    border-top: 1px solid var(--color-border);
     margin: 2rem 0;
   }
 }
 
-/* Tiptap renders a .ProseMirror element. Scope the shorter reply editor to forums
-   so farm-description editors keep their existing height. */
 .forum-editor .ProseMirror {
-  min-height: 180px;
-}
-
-/* Restore a visible keyboard-focus outline inside the forum editor. */
-.forum-editor .ProseMirror:focus {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  min-height: 9rem;
+  box-shadow: none;
 }

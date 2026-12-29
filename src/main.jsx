@@ -8,15 +8,16 @@ import { useAuthStore } from "./stores/authStore";
 import { useMetaStore } from "./stores/metaStore";
 import axios from "axios";
 import "./index.css";
+import { Loading } from "./components/ui/loading";
 import { Analytics } from "@vercel/analytics/react";
-import { registerPlugin } from "react-filepond";
-import FilePondPluginImagePreview from "filepond-plugin-image-preview";
 
 axios.defaults.withCredentials = true;
-await useAuthStore.getState().initialize();
-await useMetaStore.getState().fetchMetaData();
-
-registerPlugin(FilePondPluginImagePreview);
+const root = createRoot(document.getElementById("root"));
+root.render(<Loading className="min-h-dvh bg-background" />);
+await Promise.all([
+  useAuthStore.getState().initialize(),
+  useMetaStore.getState().fetchMetaData(),
+]);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,11 +27,11 @@ const queryClient = new QueryClient({
   }
 });
 
-createRoot(document.getElementById("root")).render(
+root.render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <ReactQueryDevtools />
+      {import.meta.env.VITE_QUERY_DEVTOOLS === "true" && <ReactQueryDevtools />}
     </QueryClientProvider>
     <Analytics />
   </StrictMode>

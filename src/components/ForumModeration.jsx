@@ -1,3 +1,9 @@
+import { useTranslation } from "react-i18next";
+import { ChevronDown, CircleCheck, CircleDot, Lock, LockOpen, Pin, PinOff, Search, Settings2, Trash2 } from "lucide-react";
+import { Button } from "./ui/button";
+import { ChoiceMenu } from "./ui/choice-menu";
+import { Input } from "./ui/input";
+import { Spinner } from "./ui/spinner";
 import ForumLabelSelector from "./ForumLabelSelector";
 import { useState } from "react";
 import { useFindOriginal, useForumLabels } from "../hooks/useForums";
@@ -20,44 +26,60 @@ const ForumModeration = ({ thread, busy, onAction, onDelete }) => {
     } });
   };
 
+  const { t } = useTranslation();
+  const open = thread.status === "open";
+  const changed = selected.length !== thread.labels.length || thread.labels.some(label => !selected.includes(label.id));
   return (
-    <details className="collapse collapse-arrow border border-base-content/15 bg-base-200">
-      <summary className="collapse-title font-semibold">Manage question</summary>
-      <div className="collapse-content space-y-5">
-        <p className="text-sm opacity-70">Closed questions still accept replies. {thread.can_moderate && "Locking prevents replies and edits."}</p>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn btn-sm" disabled={busy} onClick={() => onAction({ action: thread.status === "open" ? "close" : "reopen" })}>{thread.status === "open" ? "Close question" : "Reopen question"}</button>
-          {thread.can_moderate && <>
-            <button className="btn btn-sm" disabled={busy} onClick={() => onAction({ action: "pin", value: !thread.pinned })}>{thread.pinned ? "Unpin" : "Pin question"}</button>
-            <button className="btn btn-sm" disabled={busy} onClick={() => onAction({ action: "lock", value: !thread.locked })}>{thread.locked ? "Unlock" : "Lock question"}</button>
-          </>}
-          {thread.can_delete && <button className="btn btn-error btn-outline btn-sm" disabled={busy} onClick={onDelete}>Delete question</button>}
-        </div>
-        {!thread.can_delete && <p className="text-sm opacity-70">You can close this question, but you can't delete it while it has replies from others.</p>}
-        <div>
-          <p className="font-medium mb-2">Labels</p>
-          <div className="mb-3">
-            <ForumLabelSelector labels={labels} selected={selected} onChange={setSelected} disabled={busy} />
+    <details className="group mt-4 rounded-xl border border-border bg-card text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl p-4 font-medium hover:bg-accent/40">
+        <Settings2 className="size-4 text-muted-foreground" />{t("thread.manage")}
+        <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="divide-y divide-border border-t border-border px-4 sm:px-6">
+        <div className="space-y-3 py-5">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={busy} onClick={() => onAction({ action: open ? "close" : "reopen" })}>
+              {open ? <CircleCheck /> : <CircleDot />}{t(open ? "thread.close" : "thread.reopen")}
+            </Button>
+            {thread.can_moderate && <>
+              <Button variant="outline" disabled={busy} onClick={() => onAction({ action: "pin", value: !thread.pinned })}>
+                {thread.pinned ? <PinOff /> : <Pin />}{t(thread.pinned ? "thread.unpin" : "thread.pin")}
+              </Button>
+              <Button variant="outline" disabled={busy} onClick={() => onAction({ action: "lock", value: !thread.locked })}>
+                {thread.locked ? <LockOpen /> : <Lock />}{t(thread.locked ? "thread.unlock" : "thread.lock")}
+              </Button>
+            </>}
+            {thread.can_delete && <Button variant="ghost" className="text-destructive hover:text-destructive sm:ml-auto" disabled={busy} onClick={onDelete}>
+              <Trash2 />{t("thread.delete")}
+            </Button>}
           </div>
-          <button className="btn btn-sm" disabled={busy || labels.length === 0 || selected.length > 5 || selected.some(id => !labels.some(label => label.id === id))} onClick={() => onAction({ action: "labels", labels: selected })}>Save labels</button>
+          <p className="text-muted-foreground">{t("thread.closeHint")} {thread.can_moderate && t("thread.lockHint")}</p>
+          {!thread.can_delete && <p className="text-muted-foreground">{t("thread.keep")}</p>}
         </div>
-        <form onSubmit={findOriginal} className="space-y-3">
-          <label className="block">
-            <span className="label mb-2">Mark as duplicate · find the original in this forum</span>
-            <div className="join w-full">
-              <input className="input join-item w-full" value={search} disabled={searching} onChange={event => { setSearch(event.target.value); setOriginal(""); reset(); }} maxLength={2048} placeholder="Search by title or paste a question link" required />
-              <button className="btn join-item" disabled={searching || busy} type="submit">{searching ? "Searching…" : "Find"}</button>
-            </div>
-          </label>
+        <div className="space-y-3 py-5">
+          <p className="font-medium">{t("thread.pickLabels")}</p>
+          <ForumLabelSelector labels={labels} selected={selected} onChange={setSelected} disabled={busy} />
+          {labelError && <p className="text-destructive" role="alert">{t("forum.labelsFailed")}</p>}
+          <Button variant="secondary" disabled={busy || !changed || !labels.length || selected.some(id => !labels.some(label => label.id === id))}
+            onClick={() => onAction({ action: "labels", labels: selected })}>{t("thread.saveLabels")}</Button>
+        </div>
+        <form onSubmit={findOriginal} className="space-y-3 py-5">
+          <label htmlFor="find-original" className="block font-medium">{t("thread.find")}</label>
+          <div className="flex gap-2">
+            <Input id="find-original" value={search} disabled={searching} onChange={event => { setSearch(event.target.value); setOriginal(""); reset(); }}
+              maxLength={2048} placeholder={t("thread.search")} required />
+            <Button variant="outline" disabled={searching || busy} type="submit" aria-label={t("gen.search")}>
+              {searching ? <Spinner /> : <Search />}<span className="max-sm:hidden">{t("gen.search")}</span>
+            </Button>
+          </div>
           {matches && (matches.length ? <>
-            <select className="select w-full" aria-label="Original question" value={original} onChange={event => setOriginal(event.target.value)}>
-              <option value="">Choose the original question</option>
-              {matches.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-            <button type="button" className="btn btn-warning btn-sm" disabled={!original || busy} onClick={() => onAction({ action: "duplicate", duplicate_of: original })}>Mark duplicate and close</button>
-          </> : <p className="text-sm">No matching originals. Try a more specific title.</p>)}
+            <ChoiceMenu label={t("thread.original")} placeholder={t("thread.original")} align="start" value={original}
+              className="w-full justify-between" options={matches.map(item => ({ value: item.id, label: item.title }))} onChange={setOriginal} />
+            <Button type="button" variant="secondary" className="h-auto whitespace-normal" disabled={!original || busy}
+              onClick={() => onAction({ action: "duplicate", duplicate_of: original })}>{t("thread.duplicate")}</Button>
+          </> : <p className="text-muted-foreground">{t("forum.noMatches")}</p>)}
+          {error && <p className="text-destructive" role="alert">{error.message}</p>}
         </form>
-        {(error || labelError) && <div className="alert alert-error" role="alert">{(error || labelError).message}</div>}
       </div>
     </details>
   );

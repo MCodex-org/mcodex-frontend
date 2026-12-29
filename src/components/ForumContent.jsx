@@ -1,78 +1,120 @@
-import Avatar from "./Avatar";
-import { Link } from "react-router-dom";
-import { CheckCircle2, CircleDot, Copy, Lock, Pin } from "lucide-react";
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { ArrowUpRight, CheckCheck, Expand, ImageOff, Link2, Pencil, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog";
+import { UserAvatar } from "./UserAvatar";
+import { cn } from "@/lib/utils";
 
-// Used on both lists and question pages so status, moderation flags, and labels match.
-export const ForumBadges = ({ thread, compact = false }) => (
-  <div className="flex flex-wrap items-center gap-2">
-    <span className={`badge ${thread.status === "open" ? "badge-success" : "badge-neutral"}`}>
-      {thread.status === "open" ? <CircleDot size={14} /> : <CheckCircle2 size={14} />}{thread.status === "open" ? "Open" : "Closed"}
-    </span>
-    {thread.pinned && <span className="badge badge-outline"><Pin size={12} />Pinned</span>}
-    {thread.locked && <span className="badge badge-outline"><Lock size={12} />Locked</span>}
-    {!compact && thread.duplicate_of && <span className="badge badge-warning badge-outline">Duplicate</span>}
-    {!compact && thread.solution_comment_id && <span className="badge badge-success badge-outline">Solved</span>}
-    {thread.version_name && <span className="badge badge-ghost">Minecraft {thread.version_name}</span>}
-    {thread.game_setup && <span className="badge badge-ghost">{thread.game_setup}</span>}
-    {thread.labels?.map(label => <span key={label.id} className="badge badge-primary badge-soft">{label.name}</span>)}
-  </div>
-);
+export function MessageHeader({ message, path, reply, op, onEdit, onDelete, busy }) {
+  const { t, i18n } = useTranslation();
+  const { state } = useLocation();
+  const { author, created_at: date } = message;
+  const timestamp = (
+    <time dateTime={date} className="text-xs text-muted-foreground">
+      {new Date(date).toLocaleString(i18n.resolvedLanguage, { dateStyle: "medium", timeStyle: "short" })}
+    </time>
+  );
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + path);
+      toast.success(t("thread.copied"));
+    } catch { toast.error(t("thread.copyFailed")); }
+  }
+  const copyLabel = t(reply ? "thread.copyReply" : "thread.copy");
+  return (
+    <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-3">
+        <UserAvatar profile={author} className="sm:size-10" />
+        <div className="grid min-w-0 gap-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to={`/u/${author.username}`} className="text-sm font-semibold wrap-anywhere hover:text-highlight">{author.display_name}</Link>
+            {op && <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-highlight">{t("post.op")}</span>}
+          </div>
+          {reply ? <Link to={path} state={state} title={t("thread.permalink")} className="w-fit text-xs hover:underline">{timestamp}</Link> : timestamp}
+        </div>
+      </div>
+      <div className="ml-auto flex items-center gap-1 text-muted-foreground">
+        {onEdit && <Button variant="ghost" size="icon-sm" disabled={busy} onClick={onEdit}
+          title={t("gen.edit")} aria-label={t("gen.edit")}><Pencil /></Button>}
+        {onDelete && <Button variant="ghost" size="icon-sm" disabled={busy} onClick={onDelete} className="hover:text-destructive"
+          title={t("thread.deleteReply")} aria-label={t("thread.deleteReply")}><Trash2 /></Button>}
+        <Button variant="ghost" size="icon-sm" aria-label={copyLabel} title={copyLabel} onClick={copy}><Link2 /></Button>
+      </div>
+    </header>
+  );
+}
 
-// Display dates in the reader's locale while retaining the API timestamp in <time>.
-const forumDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+function Attachment({ file, single }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  const url = `${import.meta.env.VITE_CDN_URL}/${file.key}`;
+  const frame = cn("w-full object-contain", single ? "h-[min(58vw,20rem)]" : "h-48");
+  return (
+    <figure className="min-w-0 overflow-hidden rounded-xl border border-border bg-background/70">
+      {failed ? (
+        <div className={cn("flex items-center justify-center gap-2 text-sm text-muted-foreground", frame)}>
+          <ImageOff className="size-4" />{t("thread.unavailable")}
+        </div>
+      ) : file.type.startsWith("image/") ? (
+        <Dialog>
+          <DialogTrigger className="group relative block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            aria-label={t("browser.expandImage") + " · " + file.name}>
+            <img src={url} alt={file.name} loading="lazy" onError={() => setFailed(true)} className={frame} />
+            <span className="absolute right-2 bottom-2 rounded-md bg-black/70 p-2 text-white transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
+              <Expand className="size-4" />
+            </span>
+          </DialogTrigger>
+          <DialogContent aria-describedby={undefined} className="max-h-[96dvh] grid-cols-1 gap-3 p-3 sm:max-w-[min(94vw,90rem)]">
+            <DialogTitle className="truncate px-1 pt-1 pr-10 text-sm font-medium">{file.name}</DialogTitle>
+            <img src={url} alt={file.name} className="max-h-[80dvh] w-full rounded-lg object-contain" />
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <video src={url} controls playsInline preload="metadata" aria-label={file.name} className={frame} onError={() => setFailed(true)} />
+      )}
+      <figcaption className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+        <a href={url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 hover:text-highlight">
+          <span className="truncate">{file.name}</span><ArrowUpRight className="size-3.5 shrink-0" />
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
 
-export const ForumAuthor = ({ author, date, picture = false }) => picture ? (
-  <Link className="flex items-center gap-3 min-w-0 group" to={`/u/${author.username}`}>
-    <Avatar key={author.id} avatarUrl={author.avatar_url} />
-    <span className="min-w-0">
-      <span className="block font-semibold wrap-anywhere group-hover:underline">{author.display_name}</span>
-      <time className="block text-xs text-base-content/65" dateTime={date}>{forumDate.format(new Date(date))}</time>
-    </span>
-  </Link>
-) : (
-  <span className="text-sm opacity-70">
-    <Link className="link link-hover font-medium" to={`/u/${author.username}`}>{author.display_name}</Link>
-    {" · "}<time dateTime={date}>{forumDate.format(new Date(date))}</time>
-  </span>
-);
-
-// Add the current site origin to the stable route (and optional reply fragment).
-// Clipboard access can fail, so report that instead of claiming the link was copied.
-export const ForumShare = ({ path, label = "Copy link" }) => (
-  <button type="button" className="btn btn-ghost btn-sm" aria-label={label} onClick={async () => {
-    try { await navigator.clipboard.writeText(`${window.location.origin}${path}`); toast.success("Link copied"); }
-    catch { toast.error("Could not copy the link. Use the address bar or the reply’s permalink."); }
-  }}><Copy size={14} />{label}</button>
-);
-
-// html must come from the API after cleanForumBody sanitization. React does not sanitize
-// dangerouslySetInnerHTML: never pass raw editor/user HTML directly to this renderer.
-export const ForumContent = ({ html, attachments = [], videos = [] }) => (
-  <div>
-    <div className="prose max-w-none wrap-break-word [&_pre]:overflow-x-auto" dangerouslySetInnerHTML={{ __html: html }} />
-    {/* The API extracts structured video links. Only a validated YouTube ID can enter an iframe. */}
-    {videos.map(({ youtube, src }) => {
-      if (youtube && /^[\w-]{11}$/.test(youtube)) return (
-        <iframe key={youtube} title="YouTube video" loading="lazy" allowFullScreen
-          className="mt-4 aspect-video w-full max-w-2xl rounded-box"
-          referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"
-          src={`https://www.youtube-nocookie.com/embed/${youtube}`} />
-      );
-      if (!src || !/^https:\/\//i.test(src) || !/\.(mp4|webm)(?:[?#]|$)/i.test(src)) return null;
-      return <video key={src} className="mt-4 w-full max-w-2xl rounded-box" controls playsInline preload="none" src={src} />;
-    })}
-    {attachments.length > 0 && <div className="mt-5 grid gap-4 sm:grid-cols-2">
-      {attachments.map(file => {
-        // Store only the object key in PostgreSQL; the configured CDN serves the file itself.
-        const url = `${import.meta.env.VITE_CDN_URL}/${file.key}`;
-        return <figure key={file.key} className="flex! flex-col! items-stretch! justify-between! min-w-0 rounded-box bg-base-200 p-3">
-          {file.type.startsWith("image/")
-            ? <a className="my-auto" href={url} target="_blank" rel="noreferrer"><img src={url} alt={file.name} loading="lazy" className="max-h-96 w-full object-contain rounded" /></a>
-            : <video src={url} controls preload="metadata" className="max-h-96 w-full rounded" aria-label={file.name}><a href={url}>Download {file.name}</a></video>}
-          <figcaption className="w-full wrap-anywhere text-center text-sm mt-3"><a href={url} target="_blank" rel="noreferrer" className="link">{file.name}</a></figcaption>
-        </figure>;
+// Only render HTML sanitized by the forum API. Editor drafts must never enter this component.
+export function ForumContent({ message }) {
+  const { attachments = [], videos = [] } = message;
+  return (
+    <div className="space-y-4">
+      <div className="prose max-w-none text-[15px] leading-7 wrap-anywhere text-foreground/95 prose-headings:tracking-tight prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-a:text-highlight prose-blockquote:border-primary dark:prose-invert"
+        dangerouslySetInnerHTML={{ __html: message.body_html }} />
+      {videos.map(({ youtube, src }) => {
+        if (youtube && /^[\w-]{11}$/.test(youtube)) return (
+          <iframe key={youtube} title="YouTube" loading="lazy"
+            className="aspect-video w-full max-w-2xl rounded-xl bg-black"
+            referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"
+            src={`https://www.youtube-nocookie.com/embed/${youtube}`} />
+        );
+        if (!src || !/^https:\/\//i.test(src) || !/\.(mp4|webm)(?:[?#]|$)/i.test(src)) return null;
+        return <video key={src} className="aspect-video w-full max-w-2xl rounded-xl bg-black" controls playsInline preload="none" src={src} />;
       })}
-    </div>}
-  </div>
-);
+      {!!attachments.length && (
+        <div className={cn("grid gap-3", attachments.length > 1 && "sm:grid-cols-2")}>
+          {attachments.map(file => <Attachment key={file.key} file={file} single={attachments.length === 1} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SolutionBadge() {
+  const { t } = useTranslation();
+  return (
+    <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+      <CheckCheck className="size-5" />{t("thread.accepted")}
+    </div>
+  );
+}

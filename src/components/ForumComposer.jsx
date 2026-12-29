@@ -1,9 +1,21 @@
 import { useRef, useState } from "react";
-import { FilePond, FileStatus } from "react-filepond";
+import { Send } from "lucide-react";
+import FilePondPluginImagePreview from "filepond-plugin-image-preview";
+import { FilePond, FileStatus, registerPlugin } from "react-filepond";
 import { useTranslation } from "react-i18next";
 import { useMetaStore } from "../stores/metaStore";
-import ForumLabelSelector from "./ForumLabelSelector";
+import { cn } from "@/lib/utils";
+import { QuestionFields } from "./forums/QuestionFields";
+import { UnsavedChanges } from "./UnsavedChanges";
+import { Field } from "./compose/Fields";
 import ForumEditor from "./ForumEditor";
+import { Button } from "./ui/button";
+import { ChoiceMenu } from "./ui/choice-menu";
+import { Input } from "./ui/input";
+import { Spinner } from "./ui/spinner";
+import "./forum-pond.css";
+
+registerPlugin(FilePondPluginImagePreview);
 
 const modifiedSetups = ["Paper", "Spigot", "Purpur", "Folia", "Bukkit", "Fabric", "Forge", "NeoForge", "Quilt", "Other modified"];
 
@@ -13,9 +25,9 @@ const formats = {
 };
 
 const fileProblem = file => {
-  if (!file || !Object.hasOwn(formats, file.type) || !formats[file.type].test(file.name)) return "Choose JPEG, PNG, WebP, GIF, MP4 or WebM files.";
-  if (!file.size || file.size > 20 * 1024 * 1024) return "Files must be non-empty and at most 20 MB each.";
-  if (file.name.length > 200 || /[\p{Cc}/\\\u202a-\u202e\u2066-\u2069]/u.test(file.name)) return "Invalid attachment name.";
+  if (!file || !Object.hasOwn(formats, file.type) || !formats[file.type].test(file.name)) return "compose.invalidFile";
+  if (!file.size || file.size > 20 * 1024 * 1024) return "thread.attachmentHint";
+  if (file.name.length > 200 || /[\p{Cc}/\\\u202a-\u202e\u2066-\u2069]/u.test(file.name)) return "compose.invalidFile";
   return "";
 };
 
@@ -25,6 +37,7 @@ const fileProblem = file => {
 const ForumComposer = ({ onSubmit, labels = [], initial = {}, question = false, editing = false, onCancel }) => {
   // initial is read when the form mounts. Local state keeps typing separate from saved API data.
   // The metadata store already groups individual releases under their major version.
+  const creating = question && !editing;
   const { versions } = useMetaStore();
   const [versionId, setVersionId] = useState(initial.version_id ?? "");
   const [setup, setSetup] = useState(initial.game_setup || "");
@@ -36,38 +49,52 @@ const ForumComposer = ({ onSubmit, labels = [], initial = {}, question = false, 
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [invalid, setInvalid] = useState({});
+  const [fileCount, setFileCount] = useState(0);
+  const [fileError, setFileError] = useState("");
+  const dirty = !!(title || body.empty === false || setup || versionId || selectedLabels.length || fileCount);
 
   const submit = async (event) => {
     event.preventDefault();
+    if (busy) return;
     setError("");
+    setFileError("");
+    const problemAt = (field, key) => {
+      if (!creating) return setError(t(key));
+      setInvalid({ [field]: key });
+      const control = event.currentTarget.querySelector(field === "title" ? "#question-title" : "[role=textbox]");
+      control?.scrollIntoView({ block: "center" });
+      control?.focus({ preventScroll: true });
+    };
     // Tiptap can produce empty HTML such as <p></p>, so check its text content.
     // Blob measures bytes rather than characters, matching the server/database size limit.
     // These checks give quick feedback; the server still validates and sanitizes the message.
     const text = new DOMParser().parseFromString(body.html, "text/html").body.textContent.trim();
     if (question && (title.trim().length < 3 || title.trim().length > 160 || /\p{Cc}/u.test(title))) {
-      setError("Title must be between 3 and 160 characters."); return;
+      return problemAt("title", "thread.titleLength");
     }
-    if (!text.replace(/[\s\u200b-\u200d\ufeff]/g, "")) { setError("Please write a message."); return; }
-    if (new Blob([body.html]).size > 32768) { setError("Your message is too long (maximum 32 KB)."); return; }
+    if (!text.replace(/[\s\u200b-\u200d\ufeff]/g, "")) { return problemAt("message", "thread.required"); }
+    if (new Blob([body.html]).size > 32768) { return problemAt("message", "thread.tooLong"); }
     // The server recreates the editable JSON from sanitized HTML. Check the editor's
     // copy locally to warn about excessive formatting before sending attachments.
-    if (new Blob([JSON.stringify(body.json)]).size > 65536) { setError("Too much formatting in this message."); return; }
+    if (new Blob([JSON.stringify(body.json)]).size > 65536) { return problemAt("message", "thread.tooLong"); }
+    setInvalid({});
     // Read FilePond at submit time. Its current order includes every drag-and-drop reorder.
     const items = pond.current?.getFiles() || [];
     if (items.length > 5 || items.some(item => item.status !== FileStatus.IDLE)) {
-      setError("Wait for up to five files to finish loading or remove any failed files."); return;
+      setError(t("thread.wait")); return;
     }
     const files = items.map(item => item.file);
     const problem = files.map(fileProblem).find(Boolean);
-    if (problem) { setError(problem); return; }
+    if (problem) { setError(t(problem)); return; }
     if (selectedLabels.length > 5 || (!editing && selectedLabels.some(id => !labels.some(label => label.id === id)))) {
-      setError("Select up to five valid labels."); return;
+      setError(t("thread.pickLabels")); return;
     }
     if (question && versionId !== "" && !versionAvailable && versionId !== initial.version_id) {
-      setError("Choose a version from the Minecraft version list."); return;
+      setError(t("thread.versionError")); return;
     }
     if (question && setup && setup !== "Vanilla" && !modifiedSetups.includes(setup)) {
-      setError("Choose a valid game setup."); return;
+      setError(t("thread.setupError")); return;
     }
     setBusy(true);
     try {
@@ -89,73 +116,87 @@ const ForumComposer = ({ onSubmit, labels = [], initial = {}, question = false, 
         version_id: versionId || null, game_setup: setup || null
       });
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Unable to save your message.");
+      setError(err.response?.data?.message || err.message || t("browser.saveFailed"));
     } finally {
       setBusy(false);
     }
   };
 
+  const empty = { value: "", label: t("thread.unspecified") };
+  const titleField = question && (
+    <Field name="question-title" label={t("gen.title")} required={creating} error={invalid.title}
+      counter={creating && title.length + "/160"}>
+      <Input id="question-title" value={title} minLength={3} maxLength={160} required
+        onChange={event => {
+          setTitle(event.target.value);
+          if (invalid.title) setInvalid({});
+        }}
+        aria-invalid={!!invalid.title} placeholder={t("thread.titleHint")} className="h-10" />
+    </Field>
+  );
+  const settings = question && (
+    <div className={cn("grid gap-4 text-sm font-medium", !creating && "sm:grid-cols-2")}>
+      <div className="min-w-0 space-y-2">
+        <p>{t("thread.version")}</p>
+        <ChoiceMenu label={t("thread.version")} className="h-10 w-full justify-between font-normal" align="start"
+          value={String(versionId)} onChange={id => setVersionId(id ? Number(id) : "")}
+          options={[empty, ...(!versionAvailable && versionId !== "" ? [{ value: String(versionId), label: initial.version_name }] : []),
+            ...versions.flatMap(group => group.versions.map(v => ({ value: String(v.id), label: v.name, group: group.name })))]} />
+      </div>
+      <div className="min-w-0 space-y-2">
+        <p>{t("thread.setup")}</p>
+        <ChoiceMenu label={t("thread.setup")} className="h-10 w-full justify-between font-normal" align="start"
+          value={setup} onChange={setSetup}
+          options={[empty, ...["Vanilla", ...modifiedSetups].map(value => ({ value, label: value }))]} />
+      </div>
+    </div>
+  );
+  const message = (
+    <ForumEditor value={initial.body_json || initial.body_html || ""} disabled={busy}
+      creating={creating} empty={body.empty ?? true} error={invalid.message}
+      onChange={next => {
+        setBody(next);
+        if (invalid.message) setInvalid({});
+      }} />
+  );
+  const media = !editing && (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2 text-sm font-medium">
+        {t("thread.media")}
+        {creating && <span className="text-xs font-normal text-muted-foreground tabular-nums">{fileCount}/5</span>}
+      </div>
+      <FilePond ref={pond} name="attachments" className="forum-pond"
+        imagePreviewHeight={140} allowMultiple allowReorder maxFiles={5}
+        allowPaste={false} instantUpload={false} credits={false} disabled={busy}
+        acceptedFileTypes={Object.keys(formats)} labelIdle={t("compose.drop")}
+        onupdatefiles={items => setFileCount(items.length)}
+        beforeAddFile={item => {
+          const message = fileProblem(item.file);
+          setFileError(message);
+          return !message;
+        }}
+        onwarning={() => setFileError("compose.tooMany")}
+      />
+      {fileError && <p role="alert" className="text-sm text-destructive">{t(fileError)}</p>}
+      <p className="text-xs leading-relaxed text-muted-foreground">{t("thread.attachmentHint")}</p>
+    </div>
+  );
+
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <fieldset disabled={busy} className="space-y-4">
-        {question && <label className="form-control block">
-          <span className="label mb-1">Question title</span>
-          <input className="input w-full" value={title} onChange={event => setTitle(event.target.value)} minLength={3} maxLength={160} required placeholder="What do you need help with?" />
-        </label>}
-        {question && <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="label mb-1">Minecraft version (optional)</span>
-            <select className="select w-full bg-base-100 text-base-content" value={versionId}
-              onChange={event => setVersionId(event.target.value ? Number(event.target.value) : "")}>
-              <option value="">Not specified</option>
-              {/* Preserve the current selection if the metadata request is still loading. */}
-              {versionId !== "" && !versionAvailable && initial.version_name &&
-                <option value={versionId}>{initial.version_name}</option>}
-              {versions.map(group => group.versions.length > 0 && (
-                <optgroup key={group.id} label={group.name}>
-                  {group.versions.map(version => <option key={version.id} value={version.id}>{version.name}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="label mb-1">Game setup (optional)</span>
-            <select className="select w-full bg-base-100 text-base-content" value={setup}
-              onChange={event => setSetup(event.target.value)}>
-              <option value="">Not specified</option>
-              <option value="Vanilla">Vanilla</option>
-              <optgroup label="Modified">
-                {modifiedSetups.map(name => <option key={name} value={name}>{name}</option>)}
-              </optgroup>
-            </select>
-          </label>
-        </div>}
-        {/* Tiptap owns its editable document. onChange copies its HTML into this form state. */}
-        <ForumEditor value={initial.body_json || initial.body_html || ""} onChange={setBody} disabled={busy} />
-        {question && !editing && <div>
-          <p className="label mb-2">Labels (up to five)</p>
-          <ForumLabelSelector labels={labels} selected={selectedLabels} onChange={setSelectedLabels} />
-        </div>}
-        {!editing && <div>
-          <p className="mb-2 text-sm font-medium">Images and videos</p>
-          <FilePond ref={pond} name="attachments" className="image-pond"
-            imagePreviewHeight={200} allowMultiple allowReorder maxFiles={5}
-            allowPaste={false} instantUpload={false} credits={false} disabled={busy}
-            acceptedFileTypes={Object.keys(formats)} labelIdle={t("create_post.file_input_placeholder")}
-            beforeAddFile={item => {
-              const message = fileProblem(item.file);
-              setError(message);
-              return !message;
-            }}
-            onwarning={() => setError("Attach up to five files.")}
-          />
-          <p className="text-xs opacity-70">Drag to reorder up to 5 files · 20 MB each · JPEG, PNG, WebP, GIF, MP4 or WebM</p>
-        </div>}
+    <form onSubmit={submit} noValidate={creating} aria-busy={busy} className="mc-ui min-w-0 space-y-4 text-foreground">
+      {creating && <UnsavedChanges dirty={dirty} pending={busy} hint="forum.discard" />}
+      <fieldset disabled={busy} className="min-w-0 space-y-4">
+        {creating ? <QuestionFields title={titleField} message={message} settings={settings} media={media}
+          labels={labels} selected={selectedLabels} onSelect={setSelectedLabels} busy={busy} />
+          : <>{titleField}{settings}{message}{media}</>}
       </fieldset>
-      {error && <div className="alert alert-error" role="alert">{error}</div>}
-      <div className="flex gap-2">
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy && <span className="loading loading-spinner loading-xs" />}{editing ? "Save changes" : question ? "Post question" : "Post reply"}</button>
-        {onCancel && <button type="button" className="btn btn-ghost" disabled={busy} onClick={onCancel}>Cancel</button>}
+      {error && <p className="text-sm wrap-anywhere text-destructive" role="alert">{error}</p>}
+      <div className={cn("flex flex-wrap items-center justify-end gap-2", creating && "pt-2")}>
+        {onCancel && <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>{t("browser.cancel")}</Button>}
+        <Button type="submit" disabled={busy} className="h-10">
+          {busy ? <Spinner aria-label={t("browser.loading")} /> : !editing && <Send />}
+          {t(editing ? "profile.save_changes" : question ? "thread.postQuestion" : "thread.submit")}
+        </Button>
       </div>
     </form>
   );

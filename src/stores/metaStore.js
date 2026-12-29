@@ -38,5 +38,5 @@ export const useMetaStore = create((set, get) => ({
 i18n.on("languageChanged", (lng) => {
   const store = useMetaStore.getState();
   store.clearMetaData();
-  store.fetchMetaData();
+  store.fetchMetaData(lng);
 });

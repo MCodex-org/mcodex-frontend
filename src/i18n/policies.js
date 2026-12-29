@@ -1,0 +1,155 @@
+export const policies = {
+  en: {
+    terms: {
+      intro: "MCodex is an independent community site based in India. These terms cover browsing, sharing Minecraft builds and taking part in discussions.",
+      sections: [
+        ["Using MCodex", "By using MCodex, you agree to these terms. If you need a parent or guardian’s permission to use the service, get it before creating an account or sharing information. Keep your sign-in details private and tell us if someone else gains access."],
+        ["Community rules", "Credit the people who designed a build. Respect other members and their privacy. Do not impersonate others, harass people, post spam, manipulate votes, upload harmful files or interfere with the service."],
+        ["Your contributions", "You keep your rights to your work. Only submit content you have permission to share, including screenshots, translations, schematics and world files. Remove private information from files before uploading.",
+          "You give MCodex non-exclusive, royalty-free permission to store, format and display your submissions, provide the downloads you publish and show public listings in external catalogs such as Minemev. This permission is limited to running the service."],
+        ["Using someone else’s work", "Follow the creator’s license and credit requirements. A download alone does not give you permission to republish a build, claim authorship or sell someone else’s work. Ask the creator if the permitted uses are unclear."],
+        ["Downloads and external sites", "Community files can be incompatible with your game version. Check the source and back up your world before importing files. MCodex cannot guarantee that a file is safe or that a build will work as described. External catalogs, viewers and download sites have their own terms."],
+        ["Moderation and reports", "We may remove content or restrict accounts to protect the community or address violations. To report abuse, request a review or raise a copyright concern, email us with the relevant link and a description. For copyright reports, identify the original work and explain your connection to it."],
+        ["Changes", "Features and these terms may change. We’ll publish revisions here with an updated date. Nothing in these terms limits rights that cannot be waived under applicable law."],
+      ],
+    },
+    privacy: {
+      intro: "MCodex is based in India. This policy explains what information we use to run the site, what other people can see and how to reach us about your data.",
+      sections: [
+        ["Accounts and profiles", "We use your email, account ID and sign-in method to identify your account. SuperTokens handles authentication and sessions. If you sign in with Google or GitHub, we receive account details from that provider. Your username, display name, avatar and bio are public. Your account email is not a public profile field."],
+        ["Posts and discussions", "We store submissions, files, translations, votes, questions, replies and moderation records to display builds, rank posts and manage the community. Published contributions can be seen and copied by others. Anyone with a link to an unlisted post may be able to open it."],
+        ["Sharing with Minemev", "MCodex shares approved posts with Minemev through an API so people can find builds in its catalog. This includes titles, descriptions, tags, supported versions, display names, avatars, media links and designer credits. Approved posts can appear there even if marked unlisted on MCodex. Thumbnail and schematic download links may be available through the API before approval."],
+        ["Technical information", "Our servers and hosting providers receive information such as your IP address, browser, requested URL and request time to deliver pages, troubleshoot errors and prevent abuse. Vercel Web Analytics processes page views, referrals, approximate location and device information to show traffic patterns."],
+        ["Outside services", "Our backend runs on a Hetzner server in Nuremberg, Germany. Vercel and Cloudflare also help deliver the site and its files. These services may process data outside India. Extra sends search terms, sorting and page requests to Minemev and loads public content from Minemev, RedenMC and Choculaterie.",
+          "Media hosts, including YouTube and Bilibili, may receive your IP address and browser information as a page loads, even before playback. Opening an external schematic viewer sends it the file URL. Third-party services apply their own privacy policies."],
+        ["Retention and removal", "Account and profile information is used while your account is active. Contributions may remain available until removed. We may retain records as needed to investigate abuse, resolve disputes or meet legal obligations. Copies may persist in backups, external catalogs or other users’ downloads."],
+        ["Your choices and rights", "Edit your profile in settings and manage posts in your dashboard. To request access, correction, account deletion or erasure, withdraw consent where applicable, or raise a grievance, contact us with your username and relevant links. We may need to verify your account. Never send your password.",
+          "If you believe a child shared personal information without required permission, contact us for review. You may also contact the relevant data protection authority where applicable."],
+      ],
+    },
+    cookies: {
+      intro: "MCodex uses cookies and browser storage to keep you signed in and remember your choices. Cookies can travel with requests. Local storage stays in your browser until the site reads it or you clear it.",
+      sections: [
+        ["Sign-in and security", "SuperTokens uses session cookies such as sAccessToken and sRefreshToken to verify requests and renew sessions. They expire or are renewed according to the session settings. Signing out ends your session. Google and GitHub sign-in also use temporary browser storage to complete the redirect and return you to the page you requested."],
+        ["Saved preferences", "Local storage remembers your theme (mcodexTheme), language (i18nextLng), language filter (onlySelectedLang), list or grid views (postsView and extraView) and schematic viewer (viewer). These preferences can remain after sign-out until you change them or clear site data."],
+        ["Traffic measurement", "Vercel Web Analytics uses request information to count visits and page views without third-party analytics cookies. Clearing cookies alone does not stop these page requests."],
+        ["Third-party content", "Embedded videos can connect to YouTube or Bilibili when a page opens. External media, sign-in providers, schematic viewers and download sites may use their own cookies or storage. Their settings and expiry periods are separate from MCodex."],
+        ["Managing storage", "Use your browser’s privacy settings to inspect, block or delete cookies and site data for mcodex.org and its subdomains. Clearing site data can sign you out and reset your preferences. Blocking session cookies can prevent sign-in. Clearing browser data does not delete your MCodex account or posts."],
+      ],
+    },
+  },
+  zh: {
+    terms: {
+      intro: "MCodex 是在印度运营的独立社区网站。以下条款适用于浏览网站、分享 Minecraft 作品和参与讨论。",
+      sections: [
+        ["使用 MCodex", "使用本网站即表示你同意这些条款。如果你需要家长或监护人许可，请先取得许可再注册或分享信息。请妥善保管登录凭据，发现账号被他人使用时请联系我们。"],
+        ["社区规则", "注明作品设计者，尊重其他成员及其隐私。不得冒充他人、骚扰、发送垃圾信息、操纵投票、上传有害文件或干扰服务。"],
+        ["你提交的内容", "你保留自己的作品权利。请确保有权分享截图、翻译、投影和存档等内容，上传前请清除私人信息。", "为了运营网站，你授予 MCodex 非独占、免版税的许可，以存储、排版和展示投稿，提供你发布的下载，并在 Minemev 等外部目录中展示公开内容。"],
+        ["使用他人作品", "请遵守作者的许可和署名要求。下载并不代表获得转载、冒名或出售作品的许可。如有疑问，请先询问作者。"],
+        ["下载和外部网站", "社区文件可能与你的游戏版本不兼容。导入前请核实来源并备份存档。MCodex 无法保证文件安全或作品效果符合描述。外部目录、查看器和下载网站有各自的条款。"],
+        ["管理与举报", "为了保护社区或处理违规行为，我们可能移除内容或限制账号。举报滥用、申请复核或反映版权问题时，请通过邮件提供相关链接和说明。版权举报还请注明原作及你与作品的关系。"],
+        ["变更", "功能和条款可能调整。修订内容和更新日期将在此公布。适用法律规定不可放弃的权利不受影响。"],
+      ],
+    },
+    privacy: {
+      intro: "MCodex 在印度运营。本政策说明网站如何使用信息、他人能看到哪些内容，以及如何联系我们处理个人数据问题。",
+      sections: [
+        ["账号和个人资料", "我们通过邮箱、账号 ID 和登录方式识别账号。SuperTokens 负责身份验证和会话管理。使用 Google 或 GitHub 登录时，我们会从相应服务获取账号信息。用户名、显示名称、头像和简介公开，账号邮箱不是公开资料字段。"],
+        ["投稿和讨论", "我们存储投稿、文件、翻译、投票、问题、回复和管理记录，用于展示和排序作品及管理社区。公开内容可被他人查看和复制。持有未列出帖子的链接的人也可能访问该帖。"],
+        ["与 Minemev 共享信息", "为了让用户在 Minemev 目录中找到作品，MCodex 通过 API 与 Minemev 共享审核通过的帖子，包括标题、描述、标签、支持的版本、显示名称、头像、媒体链接和设计者署名。审核通过的帖子即使在 MCodex 上标记为不公开列出，也可能出现在 Minemev 中。审核通过前，缩略图和投影下载链接也可能已通过 API 提供。"],
+        ["技术信息", "为了传送页面、排查错误和防止滥用，服务器和托管服务商会接收 IP 地址、浏览器信息、请求网址和时间等。Vercel Web Analytics 处理浏览量、来源、大致位置和设备信息，用于分析访问情况。"],
+        ["外部服务", "我们的后端运行在德国纽伦堡的 Hetzner 服务器上。Vercel 和 Cloudflare 也协助提供网站和文件服务。这些服务可能在印度境外处理数据。扩展页面会向 Minemev 发送搜索词、排序和分页请求，并加载 Minemev、RedenMC 和 Choculaterie 的公开内容。", "加载页面时，即使没有播放视频，YouTube 和 Bilibili 等媒体服务也可能收到 IP 地址和浏览器信息。打开外部投影查看器会将文件网址发送给该服务。第三方有各自的隐私政策。"],
+        ["保留和移除", "账号有效期间会使用账号和个人资料。投稿在移除前可能一直可用。调查滥用、解决纠纷或履行法律义务时可能需要保留记录。备份、外部目录和他人已下载的文件中可能仍有副本。"],
+        ["你的选择和权利", "可在设置中修改资料，在控制台管理帖子。如需访问、更正、删除数据或账号、撤回适用的同意或提出申诉，请提供用户名和相关链接。我们可能需要验证账号。切勿发送密码。", "如果你认为儿童未经必要许可分享了个人信息，请联系我们核查。适用时也可联系相关数据保护机构。"],
+      ],
+    },
+    cookies: {
+      intro: "MCodex 使用 Cookie 和浏览器存储保持登录状态并记住偏好。Cookie 可随请求发送，本地存储则由浏览器保存，网站可读取这些数据。",
+      sections: [
+        ["登录和安全", "SuperTokens 使用 sAccessToken 和 sRefreshToken 等会话 Cookie 验证请求和续期。它们按会话设置到期或更新。退出登录会结束会话。Google 和 GitHub 登录还会使用临时浏览器存储完成跳转并返回原页面。"],
+        ["偏好设置", "本地存储会记住主题 (mcodexTheme)、语言 (i18nextLng)、语言筛选 (onlySelectedLang)、列表或网格视图 (postsView、extraView) 和投影查看器 (viewer)。退出登录后，这些设置可能保留到你更改或清除网站数据时。"],
+        ["访问统计", "Vercel Web Analytics 通过请求信息统计访问和浏览量，无需第三方分析 Cookie。仅清除 Cookie 不会阻止这些页面请求。"],
+        ["第三方内容", "加载页面时，嵌入视频可能连接到 YouTube 或 Bilibili。外部媒体、登录服务、投影查看器和下载网站可能使用自己的 Cookie 或存储，并自行设置有效期。"],
+        ["管理存储", "在浏览器隐私设置中，可以查看、阻止或删除 mcodex.org 及其子域的 Cookie 和数据。清除数据可能使你退出登录并重置偏好。阻止会话 Cookie 可能导致无法登录。清除浏览器数据不会删除账号或帖子。"],
+      ],
+    },
+  },
+  tr: {
+    terms: {
+      intro: "MCodex, Hindistan merkezli bağımsız bir topluluk sitesidir. Bu koşullar siteyi gezmeyi, Minecraft yapılarını paylaşmayı ve tartışmalara katılmayı kapsar.",
+      sections: [
+        ["MCodex kullanımı", "MCodex’i kullanarak bu koşulları kabul edersin. Hizmet için ebeveyn veya vasi iznine ihtiyacın varsa hesap açmadan veya bilgi paylaşmadan önce izin al. Giriş bilgilerini gizli tut ve hesabına başkası erişirse bize bildir."],
+        ["Topluluk kuralları", "Yapıyı tasarlayanların adını belirt. Diğer üyelere ve gizliliklerine saygı göster. Başkasının kimliğine bürünme, tacizde bulunma, spam gönderme, oyları manipüle etme, zararlı dosya yükleme veya hizmeti aksatma."],
+        ["Katkıların", "Çalışmalarındaki hakların sende kalır. Ekran görüntüleri, çeviriler, şemalar ve dünya dosyaları dahil yalnızca paylaşma iznin olan içerikleri gönder. Yüklemeden önce özel bilgileri kaldır.",
+          "MCodex’e yalnızca hizmetin yürütülmesi için içeriklerini saklama, biçimlendirme, görüntüleme, yayımladığın dosyaları indirmeye sunma ve herkese açık gönderileri Minemev gibi harici kataloglarda gösterme konusunda münhasır olmayan, telifsiz izin verirsin."],
+        ["Başkasının çalışmasını kullanmak", "Üreticinin lisans ve atıf koşullarına uy. Bir yapıyı indirmek onu yeniden yayımlama, kendine aitmiş gibi gösterme veya satma izni vermez. Kullanım koşulları belirsizse üreticiye sor."],
+        ["İndirmeler ve harici siteler", "Dosyalar oyun sürümünle uyumsuz olabilir. İçe aktarmadan önce kaynağı kontrol et ve dünyanı yedekle. MCodex dosyaların güvenliğini veya yapıların anlatıldığı gibi çalışacağını garanti edemez. Harici katalog, görüntüleyici ve indirme sitelerinin kendi koşulları vardır."],
+        ["Denetim ve bildirimler", "Topluluğu korumak veya ihlalleri gidermek için içerikleri kaldırabilir veya hesapları kısıtlayabiliriz. Kötüye kullanımı bildirmek, inceleme istemek veya telif hakkı sorunu iletmek için bağlantıyı ve açıklamanı e-postayla gönder. Telif bildirimlerinde özgün eseri ve eserle bağlantını belirt."],
+        ["Değişiklikler", "Özellikler ve koşullar değişebilir. Güncellenen metni ve tarihini burada yayımlayacağız. Yasal olarak feragat edemeyeceğin hakların saklıdır."],
+      ],
+    },
+    privacy: {
+      intro: "MCodex Hindistan merkezlidir. Bu politika siteyi işletmek için kullandığımız bilgileri, başkalarının görebildiklerini ve verilerinle ilgili bize nasıl ulaşabileceğini açıklar.",
+      sections: [
+        ["Hesaplar ve profiller", "Hesabını tanımak için e-posta adresini, hesap kimliğini ve giriş yöntemini kullanırız. Kimlik doğrulama ve oturumları SuperTokens yönetir. Google veya GitHub ile giriş yaparsan sağlayıcıdan hesap bilgilerini alırız. Kullanıcı adın, görünen adın, avatarın ve biyografin herkese açıktır. Hesap e-postan profilinde yayımlanmaz."],
+        ["Gönderiler ve tartışmalar", "Yapıları göstermek, sıralamak ve topluluğu yönetmek için içerikleri, dosyaları, çevirileri, oyları, soruları, yanıtları ve denetim kayıtlarını saklarız. Başkaları yayımlanan içerikleri görebilir ve kopyalayabilir. Listelenmeyen bir gönderiye bağlantısı olanlar erişebilir."],
+        ["Minemev ile paylaşım", "MCodex, yapıların Minemev kataloğunda bulunabilmesi için onaylı gönderileri bir API üzerinden Minemev ile paylaşır. Başlıklar, açıklamalar, etiketler, desteklenen sürümler, görünen adlar, avatarlar, medya bağlantıları ve tasarımcı bilgileri paylaşılır. Onaylı gönderiler MCodex’te listelenmese bile Minemev’de görünebilir. Küçük resim ve şema indirme bağlantılarına onaydan önce de API üzerinden erişilebilir."],
+        ["Teknik bilgiler", "Sunucularımız ve barındırma sağlayıcılarımız sayfaları sunmak, sorunları gidermek ve kötüye kullanımı önlemek için IP adresi, tarayıcı, istenen adres ve istek zamanı gibi bilgileri alır. Vercel Web Analytics, trafik eğilimlerini göstermek için sayfa görüntülemelerini, yönlendiren siteleri, yaklaşık konumu ve cihaz bilgilerini işler."],
+        ["Harici hizmetler", "Arka uç hizmetimiz Almanya’nın Nürnberg şehrindeki bir Hetzner sunucusunda çalışır. Vercel ve Cloudflare da siteyi ve dosyaları sunmaya yardımcı olur. Bu hizmetler verileri Hindistan dışında işleyebilir. Ekstra sayfası arama, sıralama ve sayfa isteklerini Minemev’e gönderir, Minemev, RedenMC ve Choculaterie’den açık içerikleri yükler.",
+          "YouTube ve Bilibili gibi medya sağlayıcıları sayfa yüklenirken, video oynatılmadan önce bile IP adresini ve tarayıcı bilgilerini alabilir. Harici şema görüntüleyiciyi açtığında dosya adresi o hizmete gönderilir. Üçüncü tarafların kendi gizlilik politikaları vardır."],
+        ["Saklama ve kaldırma", "Hesap ve profil bilgilerini hesabın etkinken kullanırız. Katkılar kaldırılana kadar erişilebilir kalabilir. Kötüye kullanımı incelemek, anlaşmazlıkları çözmek veya yasal yükümlülükleri yerine getirmek için gerekli kayıtları saklayabiliriz. Yedeklerde, harici kataloglarda ve indirilen dosyalarda kopyalar kalabilir."],
+        ["Seçimlerin ve hakların", "Profilini ayarlarda düzenleyebilir ve gönderilerini panelinde yönetebilirsin. Erişim, düzeltme, hesap veya veri silme talepleri, varsa rızanı geri çekmek ya da şikâyet iletmek için kullanıcı adın ve ilgili bağlantılarla bize ulaş. Hesabını doğrulamamız gerekebilir. Parolanı asla gönderme.",
+          "Bir çocuğun gerekli izin olmadan kişisel bilgi paylaştığını düşünüyorsan incelememiz için bize ulaş. Uygun durumlarda ilgili veri koruma kurumuna da başvurabilirsin."],
+      ],
+    },
+    cookies: {
+      intro: "MCodex, oturumunu açık tutmak ve seçimlerini hatırlamak için çerezleri ve tarayıcı depolamasını kullanır. Çerezler isteklerle gönderilebilir. Yerel depolama verileri tarayıcında kalır ve site bunları okuyabilir.",
+      sections: [
+        ["Giriş ve güvenlik", "SuperTokens, istekleri doğrulamak ve oturumları yenilemek için sAccessToken ve sRefreshToken gibi oturum çerezleri kullanır. Oturum ayarlarına göre süreleri dolar veya yenilenir. Çıkış yapmak oturumu sonlandırır. Google ve GitHub girişi, yönlendirmeyi tamamlayıp seni istediğin sayfaya döndürmek için geçici tarayıcı depolamasını kullanır."],
+        ["Kayıtlı tercihler", "Tema (mcodexTheme), dil (i18nextLng), dil filtresi (onlySelectedLang), liste veya ızgara görünümü (postsView ve extraView) ve şema görüntüleyici (viewer) yerel depolamada tutulur. Çıkış yapsan bile sen değiştirene veya site verilerini temizleyene kadar kalabilirler."],
+        ["Trafik ölçümü", "Vercel Web Analytics üçüncü taraf analiz çerezleri olmadan, istek bilgileriyle ziyaretleri ve sayfa görüntülemelerini sayar. Yalnızca çerezleri silmek bu istekleri durdurmaz."],
+        ["Üçüncü taraf içeriği", "Gömülü videolar sayfa açılırken YouTube veya Bilibili’ye bağlanabilir. Harici medya, giriş hizmetleri, şema görüntüleyiciler ve indirme siteleri kendi çerezlerini veya depolama alanlarını kullanabilir. Ayarları ve süreleri MCodex’ten bağımsızdır."],
+        ["Depolamayı yönetme", "Tarayıcı gizlilik ayarlarından mcodex.org ve alt alanlarına ait çerezleri ve site verilerini inceleyebilir, engelleyebilir veya silebilirsin. Verileri temizlemek oturumunu kapatıp tercihlerini sıfırlayabilir. Oturum çerezlerini engellemek girişi önleyebilir. Tarayıcı verilerini silmek MCodex hesabını veya gönderilerini silmez."],
+      ],
+    },
+  },
+  lt: {
+    terms: {
+      intro: "„MCodex“ yra nepriklausoma bendruomenės svetainė, veikianti iš Indijos. Šios sąlygos taikomos naršymui, dalijimuisi „Minecraft“ statiniais ir dalyvavimui diskusijose.",
+      sections: [
+        ["Naudojimasis svetaine", "Naudodamasis „MCodex“ sutinki su šiomis sąlygomis. Jei tau būtinas tėvų ar globėjų leidimas, gauk jį prieš kurdamas paskyrą ar dalydamasis informacija. Saugok prisijungimo duomenis ir pranešk, jei kas nors kitas gavo prieigą prie tavo paskyros."],
+        ["Bendruomenės taisyklės", "Nurodyk statinio kūrėjus. Gerbk kitus narius ir jų privatumą. Nesimesk kitu asmeniu, nepriekabiauk, nesiųsk šlamšto, nemanipuliuok balsais, nekelk kenksmingų failų ir netrikdyk svetainės veikimo."],
+        ["Tavo turinys", "Teisės į tavo darbus lieka tau. Įkelk tik tai, kuo turi teisę dalytis, įskaitant ekrano nuotraukas, vertimus, schemas ir pasaulių failus. Prieš įkeldamas pašalink privačią informaciją.",
+          "Suteiki „MCodex“ neišimtinį ir neatlygintiną leidimą saugoti, formatuoti ir rodyti tavo turinį, pateikti tavo paskelbtus failus atsisiųsti ir rodyti viešus įrašus išoriniuose kataloguose, tokiuose kaip „Minemev“. Šis leidimas taikomas tik paslaugos teikimui."],
+        ["Kitų kūrėjų darbai", "Laikykis kūrėjo licencijos ir autorystės nurodymo reikalavimų. Atsisiuntimas savaime nesuteikia teisės statinio skelbti iš naujo, priskirti sau ar parduoti. Jei abejoji dėl leidimo, paklausk kūrėjo."],
+        ["Atsisiuntimai ir kitos svetainės", "Failai gali netikti tavo žaidimo versijai. Prieš importuodamas patikrink šaltinį ir pasidaryk atsarginę pasaulio kopiją. „MCodex“ negali garantuoti, kad failai saugūs ar statiniai veiks kaip aprašyta. Išorės katalogams, peržiūros priemonėms ir atsisiuntimo svetainėms taikomos jų pačių sąlygos."],
+        ["Moderavimas ir pranešimai", "Siekdami apsaugoti bendruomenę ar reaguoti į pažeidimus galime pašalinti turinį arba apriboti paskyras. Norėdamas pranešti apie pažeidimą, prašyti peržiūros ar iškelti autorių teisių klausimą, atsiųsk nuorodą ir aprašymą el. paštu. Dėl autorių teisių nurodyk originalų kūrinį ir savo ryšį su juo."],
+        ["Pakeitimai", "Funkcijos ir sąlygos gali keistis. Pakeitimus skelbsime čia, nurodydami atnaujinimo datą. Šios sąlygos neriboja teisių, kurių pagal įstatymus negali atsisakyti."],
+      ],
+    },
+    privacy: {
+      intro: "„MCodex“ veikia iš Indijos. Paaiškiname, kokius duomenis naudojame svetainės veiklai, ką gali matyti kiti ir kaip su mumis susisiekti dėl savo duomenų.",
+      sections: [
+        ["Paskyros ir profiliai", "Paskyrą atpažįstame pagal el. paštą, paskyros ID ir prisijungimo būdą. „SuperTokens“ tvarko tapatybės patvirtinimą ir seansus. Jei jungiesi per „Google“ arba „GitHub“, gauname paskyros duomenis iš šio teikėjo. Naudotojo vardas, rodomas vardas, nuotrauka ir aprašymas yra vieši. Paskyros el. paštas profilyje viešai nerodomas."],
+        ["Įrašai ir diskusijos", "Saugome įrašus, failus, vertimus, balsus, klausimus, atsakymus ir moderavimo duomenis, kad galėtume rodyti ir rikiuoti statinius bei prižiūrėti bendruomenę. Paskelbtą turinį kiti gali matyti ir kopijuoti. Turinį, neįtrauktą į sąrašą, gali pasiekti nuorodą turintys žmonės."],
+        ["Dalijimasis su „Minemev“", "Kad statinius būtų galima rasti „Minemev“ kataloge, „MCodex“ per API perduoda „Minemev“ patvirtintų įrašų duomenis. Tai pavadinimai, aprašymai, žymos, palaikomos versijos, rodomi vardai, profilio nuotraukos, medijos nuorodos ir kūrėjų vardai. Patvirtinti įrašai gali būti rodomi „Minemev“, net jei jie neįtraukti į „MCodex“ sąrašą. Miniatiūrų ir schemų atsisiuntimo nuorodos per API gali būti pasiekiamos dar prieš patvirtinimą."],
+        ["Techniniai duomenys", "Kad galėtų pateikti puslapius, šalinti klaidas ir užkirsti kelią piktnaudžiavimui, mūsų serveriai ir prieglobos teikėjai gauna IP adresą, naršyklės informaciją, prašomą adresą ir užklausos laiką. „Vercel Web Analytics“ srauto analizei naudoja puslapių peržiūras, nukreipimo šaltinius, apytikslę vietą ir įrenginio duomenis."],
+        ["Išorės paslaugos", "Mūsų svetainės serverio dalis veikia „Hetzner“ serveryje Niurnberge, Vokietijoje. „Vercel“ ir „Cloudflare“ taip pat padeda pateikti svetainę ir failus. Šios paslaugos gali tvarkyti duomenis už Indijos ribų. Puslapis „Extra“ siunčia paieškos terminus, rikiavimo ir puslapių užklausas „Minemev“ bei įkelia viešą turinį iš „Minemev“, „RedenMC“ ir „Choculaterie“.",
+          "Įkeliant puslapį „YouTube“, „Bilibili“ ir kiti turinio teikėjai gali gauti IP adresą bei naršyklės informaciją dar prieš paleidžiant vaizdo įrašą. Atidarius schemą išorinėje peržiūros priemonėje jai siunčiamas failo adresas. Trečiosios šalys taiko savo privatumo politikas."],
+        ["Saugojimas ir pašalinimas", "Paskyros ir profilio duomenis naudojame, kol paskyra aktyvi. Turinys gali likti prieinamas iki pašalinimo. Įrašus galime saugoti tiek, kiek reikia pažeidimams tirti, ginčams spręsti ar teisinėms pareigoms vykdyti. Kopijų gali likti atsarginėse kopijose, išorės kataloguose ar kitų žmonių atsisiųstuose failuose."],
+        ["Tavo pasirinkimai ir teisės", "Profilį redaguok nustatymuose, įrašus tvarkyk valdymo skydelyje. Norėdamas susipažinti su duomenimis, juos ištaisyti, ištrinti duomenis arba paskyrą, atšaukti sutikimą, kai jis taikomas, ar pateikti skundą, atsiųsk naudotojo vardą ir susijusias nuorodas. Gali reikėti patvirtinti paskyrą. Niekada nesiųsk slaptažodžio.",
+          "Jei manai, kad vaikas pasidalijo asmeniniais duomenimis be būtino leidimo, pranešk mums. Kai taikoma, galima kreiptis ir į atitinkamą duomenų apsaugos instituciją."],
+      ],
+    },
+    cookies: {
+      intro: "„MCodex“ naudoja slapukus ir naršyklės saugyklą prisijungimui ir nuostatoms išsaugoti. Slapukai gali būti siunčiami su užklausomis. Vietinės saugyklos duomenys lieka naršyklėje ir svetainė gali juos perskaityti.",
+      sections: [
+        ["Prisijungimas ir saugumas", "„SuperTokens“ naudoja seanso slapukus, pavyzdžiui, sAccessToken ir sRefreshToken, užklausoms tikrinti ir seansams atnaujinti. Jų galiojimas baigiasi arba pratęsiamas pagal seanso nustatymus. Atsijungus seansas baigiasi. Prisijungiant per „Google“ ar „GitHub“ naršyklėje laikinai saugomi duomenys, reikalingi nukreipimui ir grįžimui į pasirinktą puslapį."],
+        ["Išsaugotos nuostatos", "Vietinė saugykla įsimena temą (mcodexTheme), kalbą (i18nextLng), kalbos filtrą (onlySelectedLang), sąrašo arba tinklelio rodinį (postsView ir extraView) bei schemų peržiūros priemonę (viewer). Net atsijungus šios nuostatos gali likti, kol jas pakeisi arba išvalysi svetainės duomenis."],
+        ["Lankomumo statistika", "„Vercel Web Analytics“ skaičiuoja apsilankymus ir puslapių peržiūras pagal užklausų informaciją be trečiųjų šalių analizės slapukų. Vien slapukų ištrynimas šių užklausų nesustabdo."],
+        ["Trečiųjų šalių turinys", "Įterpti vaizdo įrašai atidarant puslapį gali prisijungti prie „YouTube“ ar „Bilibili“. Išorės turinio, prisijungimo, schemų peržiūros ir atsisiuntimo paslaugos gali naudoti savo slapukus ar saugyklas. Jų nustatymai ir galiojimo terminai nepriklauso nuo „MCodex“."],
+        ["Saugyklos valdymas", "Naršyklės privatumo nustatymuose gali peržiūrėti, blokuoti ar ištrinti mcodex.org ir jo subdomenų slapukus bei svetainės duomenis. Išvalius duomenis gali tekti prisijungti ir pasirinkti nuostatas iš naujo. Užblokavus seanso slapukus gali nepavykti prisijungti. Išvalius naršyklės duomenis paskyra ir įrašai neištrinami."],
+      ],
+    },
+  },
+};

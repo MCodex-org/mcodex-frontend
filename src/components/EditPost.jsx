@@ -1,226 +1,138 @@
 import { useEffect, useState } from "react";
-import { useFetchPost, useUpdatePost } from "../hooks/usePosts";
-import { CategorySelector, MentionInput, TagSelector, VersionSelector, VideoInput } from "./CreatePostComponents";
-import { useNavigate } from "react-router-dom";
-import { CircleX } from "lucide-react";
-import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Check, Languages, Plus, RotateCcw } from "lucide-react";
+import toast from "react-hot-toast";
+import { useUpdatePost } from "@/hooks/usePosts";
+import { editDraft, editErrors, editFormData, postChanges, preferredLanguage } from "@/lib/editPost";
+import { Button } from "./ui/button";
+import { Spinner } from "./ui/spinner";
+import { UnsavedChanges } from "./UnsavedChanges";
+import { Panel, TranslationFields } from "./compose/Fields";
+import PostLayout from "./compose/PostLayout";
 
-const EditPost = ({ postId }) => {
+const names = { en: "English", zh: "简体中文", tr: "Türkçe", lt: "Lietuvių", ru: "Русский", es: "Español" };
+
+function LanguagesBar({ id, translations, edits = [], active, select, invalid }) {
   const { t } = useTranslation();
-  const { data: post, isPending: isFetching, error } = useFetchPost(postId);
-  const { mutate, isPending, isSuccess, isError, error: updateError } = useUpdatePost();
-  const [postData, setPostData] = useState({});
-  const [err, setErr] = useState(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const designers = post?.designers
-      .filter(d => d.user_id !== post.owner_id)
-      .map(d => d.username ? "@" + d.username : d.name)
-      .join(", ");
-    const tags = post?.tags;
-    const subs = post?.sub_categories;
-    const versions = post?.versions.map(v => v.id);
-
-    if (post) {
-      setPostData({
-        filled: true,
-        designers: designers || "",
-        subs: subs || [],
-        tags: tags || [],
-        versions: versions || [],
-        total_rate: post?.total_rate || "",
-        video_urls: post?.video_urls || [],
-        allow_changes: post?.allow_changes || false,
-        allow_translations: post?.allow_translations || false,
-        allow_addons: post?.allow_addons || false
-      });
-    }
-  }, [post]);
-
-  useEffect(() => {
-    if (isSuccess) {
-      toast.success(t("edit_post.success_message"));
-      setErr(null);
-      navigate(`/posts/${postId}`);
-    }
-  }, [isSuccess, navigate, postId]);
-
-  useEffect(() => {
-    if (isError) {
-      const errorMsg = updateError?.response?.data?.message || updateError?.message || t("edit_post.error_message");
-      setErr(errorMsg);
-      toast.error(errorMsg);
-    }
-  }, [isError, updateError]);
-
-  if (isFetching) {
-    return (
-      <div className="flex h-screen justify-center items-center">
-        <span className="loading loading-spinner loading-xl" />
-      </div>
-    );
-  }
-  if (error) {
-    toast.error(error.message);
-    return null;
-  }
-
-  if (!post) {
-    return null;
-  }
-
-  const validatePostData = () => {
-    /*if (postData.images.length === 0) {
-      throw new Error("At least one image is required");
-    }*/
-
-    if (!postData.subs || postData.subs.length === 0) {
-      throw new Error(t("create_post.category_required"));
-    }
-
-    if (!postData.tags || postData.tags.length === 0) {
-      throw new Error(t("create_post.tag_required"));
-    }
-    
-    return;
-  };
-
-  const handleDataChange = (key, value) => {
-    try {
-      setPostData((prev) => ({
-        ...prev,
-        [key]: value
-      }));
-      setErr(null);
-    } catch (dataErr) {
-      const msg = `Error updating form: ${dataErr.message}`;
-      setErr(msg);
-      toast.error(msg);
-    }
-  };
-
-  const handleSubmit = () => {
-    try {
-      //setLoading(true);
-      setErr(null);
-      console.log(postData);
-
-      validatePostData();
-
-      const finalData = new FormData();
-      for (const key in postData) {
-        if (["video_urls", "subs", "tags", "versions"].includes(key)) {
-          //if (postData[key].length === 0) continue;
-          postData[key].forEach((file)=> {
-            finalData.append(key, file)
-          });
-        } else {
-          finalData.append(key, postData[key]);
-        }
-      }
-      finalData.append("post_id", postId);
-
-      console.log("FINAL:", finalData);
-      mutate(finalData);
-    } catch (submitErr) {
-      const errorMsg = submitErr?.message || t("create_post.unexpected_error");
-      setErr(errorMsg);
-      toast.error(errorMsg);
-    }
-  };
-  
   return (
-    <div>
-      {postData.filled &&
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">{t("gen.designer")}/{t("gen.uploader")}</legend>
-          <input
-            type="text"
-            className="input validator w-auto"
-            value={post?.owner?.username ?? ""}
-            maxLength="32"
-            disabled
-          />
-
-          <legend className="fieldset-legend">{t("create_post.other_designers")}</legend>
-          <MentionInput postData={postData} setPostData={setPostData} />
-          <p className="label">{t("create_post.other_designers_info")}</p>
-
-          <legend className="fieldset-legend">{t("gen.categories")}/{t("gen.subcategories")}</legend>
-          <CategorySelector postData={postData} setPostData={setPostData} />
-
-          <legend className="fieldset-legend">{t("gen.tags")}</legend>
-          <TagSelector postData={postData} setPostData={setPostData} required showSelected />
-
-          <legend className="fieldset-legend">{t("gen.versions")}</legend>
-          <VersionSelector postData={postData} setPostData={setPostData} />
-
-          <legend className="fieldset-legend">{t("create_post.total_rate")}</legend>
-          <input
-            type="number"
-            className="input validator w-auto"
-            value={postData.total_rate || ""}
-            onChange={(e) => handleDataChange("total_rate", e.target.value)}
-          />
-          <label className="label">{t("create_post.leave_empty")}</label>
-
-          <legend className="fieldset-legend mt-4">{t("gen.videos")}</legend>
-          <VideoInput postData={postData} setPostData={setPostData} />
-          <label className="label">
-            <input
-              type="checkbox"
-              className="checkbox"
-              onChange={(e) => handleDataChange("has_tutorial", e.target.checked)}
-            />
-            {t("create_post.is_tutorial")}
-          </label>
-          <legend className="label">{t("create_post.video_info")}</legend>
-
-          <label className="label mt-6">
-            <input
-              type="checkbox"
-              className="checkbox"
-              onChange={(e) => handleDataChange("allow_changes", e.target.checked)}
-              checked={postData?.allow_changes}
-            />
-            {t("create_post.allow_changes")}
-          </label>
-
-          <label className="label">
-            <input
-              type="checkbox"
-              className="checkbox"
-              onChange={(e) => handleDataChange("allow_translations", e.target.checked)}
-              checked={postData?.allow_translations}
-            />
-            {t("create_post.allow_translations")}
-          </label>
-
-          <label className="label">
-            <input
-              type="checkbox"
-              className="checkbox"
-              onChange={(e) => handleDataChange("allow_addons", e.target.checked)}
-              checked={postData?.allow_addons}
-            />
-            {t("create_post.allow_addons")}
-          </label>
-
-          {err && (
-            <div className="text-error flex justify-center items-center mt-4 gap-2"><CircleX />{err}</div>
-          )}
-
-          <div className="flex justify-center mt-4">
-            <button onClick={handleSubmit} disabled={isPending} className="btn btn-primary w-max">
-              {(isPending && <span className="loading loading-spinner" />) || <>{t("create_post.submit")}</>}
-            </button>
-          </div>
-        </fieldset>
-      }
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("gen.translations")}>
+        {!active && <span className="text-sm text-muted-foreground">{t("gen.no_translations")}</span>}
+        {Object.keys(translations).map(lang => (
+          <Button key={lang} type="button" size="sm" variant="ghost"
+            aria-pressed={active === lang} aria-invalid={!!invalid[lang]}
+            className="border border-transparent text-muted-foreground aria-pressed:border-primary/30 aria-pressed:bg-primary/10 aria-pressed:text-highlight"
+            onClick={() => select(lang)}>
+            {names[lang] ?? lang}
+            {edits.some(item => item.lang === lang) && <span className="size-1.5 rounded-full bg-primary" title={t("compose.unsaved")} />}
+          </Button>
+        ))}
+        <Button asChild size="sm" variant="outline" className="sm:ml-auto">
+          <Link to={`/addtranslation/${id}`}><Plus />{t("dashboard.add_new_translation")}</Link>
+        </Button>
+      </div>
+      {active && <p className="text-xs leading-relaxed text-muted-foreground">{t("compose.scope")}</p>}
     </div>
   );
-};
+}
 
-export default EditPost;
+export default function EditPost({ post, requested, dashboard, files }) {
+  const { t, i18n } = useTranslation();
+  const [original, setOriginal] = useState(() => editDraft(post));
+  const [shared, setShared] = useState(original.shared);
+  const [translations, setTranslations] = useState(original.translations);
+  const [active, setActive] = useState(() => preferredLanguage(translations, requested, i18n.resolvedLanguage));
+  const [submitted, setSubmitted] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
+  const { mutate, isPending, error, reset } = useUpdatePost(post.id);
+  const changes = postChanges(original, shared, translations);
+  const dirty = Object.keys(changes).length > 0;
+  const invalid = submitted ? editErrors(changes, shared) : { languages: {}, errors: {} };
+  const draft = { ...shared, ...translations[active] };
+  const conflict = error?.response?.status === 409;
+
+  useEffect(() => {
+    if (files) document.querySelector('[data-field="images"]')?.scrollIntoView({ block: "center" });
+  }, [files]);
+
+  function updateTranslation(update) {
+    setTranslations(prev => ({ ...prev, [active]: update(prev[active]) }));
+  }
+
+  function change(key, value) {
+    if (Object.hasOwn(shared, key)) setShared(prev => ({ ...prev, [key]: value }));
+    else updateTranslation(prev => ({ ...prev, [key]: value }));
+  }
+
+  function restore(source) {
+    setShared(source.shared);
+    setTranslations(source.translations);
+    setSubmitted(false);
+    setResetKey(key => key + 1);
+    reset();
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (isPending || !dirty) return;
+    setSubmitted(true);
+    const { languages, errors } = editErrors(changes, shared);
+    const [lang] = Object.keys(languages);
+    const [first] = Object.keys(languages[lang] ?? errors);
+    if (first) {
+      const form = event.currentTarget;
+      if (lang) setActive(lang);
+      requestAnimationFrame(() => {
+        const field = form.querySelector(`[data-field="${first}"]`);
+        field?.scrollIntoView({ block: "center" });
+        const control = field?.querySelector("[contenteditable]") ?? field?.querySelector("input:not(.hidden), button:not([disabled])");
+        control?.focus({ preventScroll: true });
+      });
+      return;
+    }
+    mutate(editFormData(original.revision, changes, shared), {
+      onSuccess: saved => {
+        const next = editDraft(saved);
+        setOriginal(next);
+        restore(next);
+        toast.success(t("edit_post.success_message"));
+      },
+    });
+  }
+
+  const languageTabs = <LanguagesBar id={post.id} translations={translations} edits={changes.translations}
+    active={active} select={setActive} invalid={invalid.languages} />;
+  const fields = { draft, change, errors: { ...invalid.errors, ...invalid.languages[active] } };
+  const footer = (
+    <div className={`mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background py-4 ${dirty ? "sticky bottom-0 z-20" : ""}`}>
+      {error && <p role="alert" className="w-full text-sm text-destructive">
+        {conflict ? t("compose.conflict") : error.response?.data?.message || t("edit_post.error_message")}
+      </p>}
+      {dirty && <span role="status" className="mr-auto flex items-center gap-2 text-sm text-muted-foreground max-sm:hidden">
+        <span className="size-2 rounded-full bg-primary" />{t("compose.unsaved")}
+      </span>}
+      <Button type="button" variant="ghost" disabled={!dirty || isPending} onClick={() => restore(original)}>
+        <RotateCcw />{t("profile.reset")}
+      </Button>
+      <Button type="submit" disabled={!dirty || isPending || conflict}>
+        {isPending ? <Spinner aria-label={t("browser.loading")} /> : <Check />}{t("profile.save_changes")}
+      </Button>
+    </div>
+  );
+
+  return (
+    <>
+      <UnsavedChanges dirty={dirty} pending={isPending} hint="compose.discardHint" />
+      <PostLayout title={t("dashboard.edit_post")} dashboard={dashboard} fields={fields}
+        submit={submit} isPending={isPending} footer={footer}>
+        {active ? (
+          <TranslationFields key={active + resetKey} {...fields} setDraft={updateTranslation}
+            pending={isPending} languageTabs={languageTabs} />
+        ) : (
+          <Panel icon={<Languages />} title={t("gen.translations")}>{languageTabs}</Panel>
+        )}
+      </PostLayout>
+    </>
+  );
+}

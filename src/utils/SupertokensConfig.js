@@ -12,7 +12,18 @@ const SupertokensConfig = () => {
       appName: "MCodex"
     },
     recipeList: [
-      ThirdParty.init(),
+      ThirdParty.init({
+        override: {
+          // Store the destination alongside this attempt, without sending it to the provider.
+          functions: original => ({
+            ...original,
+            setStateAndOtherInfoToStorage: input => original.setStateAndOtherInfoToStorage({
+              ...input,
+              state: { ...input.state, returnTo: input.userContext.returnTo },
+            }),
+          }),
+        },
+      }),
       EmailPassword.init(),
       Session.init()
     ]

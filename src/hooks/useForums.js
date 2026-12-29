@@ -12,7 +12,7 @@ const request = async (path = "", options = {}) => {
     if (!data.success) throw new Error(data.message || "Forum request failed.");
     return data.data;
   } catch (error) {
-    throw new Error(error.response?.data?.message || error.message || "Forum request failed.");
+    throw new Error(error.response?.data?.message || error.message || "Forum request failed.", { cause: error });
   }
 };
 
@@ -39,6 +39,9 @@ export const useForumThreads = (params, enabled = true) => {
       validateFilters(params);
       return request("", { params, signal });
     },
+    // Hold the farm heading in place during filter changes, never across farms or accounts.
+    placeholderData: (previous, query) =>
+      query && query.queryKey[2] === user && query.queryKey[3].post_id === params.post_id ? previous : undefined,
     staleTime: 0, retry: false, enabled
   });
 };

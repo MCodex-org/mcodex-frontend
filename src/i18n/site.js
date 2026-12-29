@@ -1,0 +1,38 @@
+export const site = {
+  en: {
+    loadFailed: "Part of this page couldn’t load.", reload: "Reload page",
+    terms: "Terms & Conditions", privacy: "Privacy Policy", cookies: "Cookie Policy",
+    policies: "Site policies", updated: "Last updated {{date}}", contact: "Contact MCodex",
+    disclaimer: "MCodex is an unofficial Minecraft site. It is not affiliated with or approved by Mojang or Microsoft.",
+    jump: "Go to page", reden: "Download on RedenMC",
+    missing: "Page not found", missingThread: "Discussion not found",
+    missingHint: "This link may be outdated, or the page may have moved. Try searching for a build or exploring the community.",
+  },
+  zh: {
+    loadFailed: "此页面的部分内容无法加载。", reload: "重新加载页面",
+    terms: "使用条款", privacy: "隐私政策", cookies: "Cookie 政策",
+    policies: "网站政策", updated: "最后更新于 {{date}}", contact: "联系 MCodex",
+    disclaimer: "MCodex 是非官方 Minecraft 网站，与 Mojang 或 Microsoft 无隶属关系，也未获得其认可。",
+    jump: "跳转到指定页", reden: "前往 RedenMC 下载",
+    missing: "找不到页面", missingThread: "找不到讨论",
+    missingHint: "此链接可能已失效，或页面已移至其他位置。试试搜索作品或浏览社区。",
+  },
+  tr: {
+    loadFailed: "Sayfanın bir bölümü yüklenemedi.", reload: "Sayfayı yenile",
+    terms: "Kullanım Koşulları", privacy: "Gizlilik Politikası", cookies: "Çerez Politikası",
+    policies: "Site politikaları", updated: "Son güncelleme {{date}}", contact: "MCodex ile iletişime geç",
+    disclaimer: "MCodex resmî bir Minecraft sitesi değildir. Mojang veya Microsoft ile bağlantısı yoktur ve bu şirketler tarafından onaylanmamıştır.",
+    jump: "Sayfaya git", reden: "RedenMC üzerinden indir",
+    missing: "Sayfa bulunamadı", missingThread: "Tartışma bulunamadı",
+    missingHint: "Bu bağlantı güncelliğini yitirmiş veya sayfa taşınmış olabilir. Bir yapı arayabilir ya da topluluğu keşfedebilirsin.",
+  },
+  lt: {
+    loadFailed: "Nepavyko įkelti dalies puslapio.", reload: "Įkelti puslapį iš naujo",
+    terms: "Naudojimo sąlygos", privacy: "Privatumo politika", cookies: "Slapukų politika",
+    policies: "Svetainės taisyklės", updated: "Atnaujinta {{date}}", contact: "Susisiekti su „MCodex“",
+    disclaimer: "„MCodex“ yra neoficiali „Minecraft“ svetainė. Ji nesusijusi su „Mojang“ ar „Microsoft“ ir nėra jų patvirtinta.",
+    jump: "Eiti į puslapį", reden: "Atsisiųsti iš „RedenMC“",
+    missing: "Puslapis nerastas", missingThread: "Diskusija nerasta",
+    missingHint: "Nuoroda galėjo pasenti arba puslapis buvo perkeltas. Ieškok statinio arba naršyk bendruomenės įrašus.",
+  },
+};

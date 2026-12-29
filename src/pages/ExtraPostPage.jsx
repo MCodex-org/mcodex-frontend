@@ -1,260 +1,129 @@
+import { lazyWithReload } from "@/components/lazyWithReload.js";
+import { Suspense } from "react";
+import { ArrowLeft, CalendarDays, Download, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useFetchExtraDownloads, useFetchExtraPost } from "../hooks/usePosts";
-import { Link, useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { Download, Share2 } from "lucide-react";
-import toast from "react-hot-toast";
-import Avatar from "../components/Avatar";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { DesignersPanel, DownloadPanel, PostOutput, PostVersions } from "@/components/PostComponents";
+import { ShareLink } from "@/components/ShareLink";
+import { UserAvatar } from "@/components/UserAvatar";
+import { Tag } from "@/components/posts/PostDetails";
+import { PostGallery } from "@/components/posts/PostGallery";
+import { PostImage } from "@/components/posts/PostImage";
+import { PostArticle, PostPageFrame } from "@/components/posts/PostPageFrame";
+import { Loading } from "@/components/ui/loading";
+import { useFetchExtraPost } from "@/hooks/usePosts";
+import { extraDetails } from "@/lib/extra";
+import { cn } from "@/lib/utils";
 
-const ExtraCarousel = ({ image_urls = [], video_urls = [] }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
+const ExtraDescription = lazyWithReload(() => import("@/components/posts/ExtraDescription"));
 
-  useEffect(() => {
-    const carousel = document.querySelector(".carousel");
-    if (!carousel) return;
-  
-    const onScroll = () => {
-      const index = Math.round(carousel.scrollLeft / carousel.clientWidth);
-      setActiveIndex(index);
-    };
-  
-    carousel.addEventListener("scroll", onScroll);
-    return () => carousel.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const media = [
-    ...(video_urls || []).map((url) => {
-      if (url.includes("youtube.com") || url.includes("youtu.be")) {
-        const id = url.split("v=")[1]?.split("&")[0] || url.split("/").pop();
-        return { type: "youtube", id };
-      }
-      if (url.includes("bilibili.com")) {
-        const match = url.match(/BV\w+/);
-        return match ? { type: "bilibili", id: match[0] } : null;
-      }
-      return null;
-    }).filter(Boolean),
-    ...(image_urls || []).map((src) => ({ type: "image", src}))
-  ];
-
-  if (media.length === 0) return;
-
-  const goTo = (e, index) => {
-    e.preventDefault();
-
-    const carousel = document.querySelector(".carousel");
-
-    const target = carousel.querySelector(`#item${index + 1}`);
-    const left = target.offsetLeft;
-    carousel.scrollTo({ left: left });
-    setActiveIndex(index);
-  };
-
-  return (
-    <div className="w-auto md:me-8">
-      <div className="carousel w-full rounded-lg">
-        {media?.map((item, index) => (
-          <div id={`item${index + 1}`} key={index} className="carousel-item w-full aspect-video overflow-hidden bg-black">
-              {item.type === "image" && (
-                <img
-                  src={item.src}
-                  className="w-full h-full object-contain" />
-              )}
-              {item.type === "youtube" && (
-                <iframe
-                  className="w-full h-full"
-                  src={`https://www.youtube.com/embed/${item.id}`}
-                  title="Youtube Video Player"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              )}
-              {item.type === "bilibili" && (
-                <iframe
-                  className="w-full h-full"
-                  src={`https://player.bilibili.com/player.html?bvid=${item.id}&page=1&autoplay=0`}
-                  allowFullScreen
-                  sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts"
-                  title="Bilibili Video Player"
-                />
-              )}
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-center gap-2 py-2">
-        {media?.map((_, index) => (
-          <a
-            key={index}
-            href={`#item${index + 1}`}
-            onClick={(e) => goTo(e, index)}
-            className={`btn btn-xs ${activeIndex === index ? "btn-primary" : "btn-neutral"}`}
-          >
-            {index + 1}
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const ExtraTags = ({ tags }) => {
+function ExtraLink() {
   const { t } = useTranslation();
-
+  const { state } = useLocation();
   return (
-    <div className="bg-base-200 rounded-box shadow-md mb-4 md:w-3xs lg:w-xs 2xl:w-md">
-      <div className="p-4 pb-2 text-xs opacity-60 tracking-wide">{t("gen.tags")}</div>
-      <div className="p-4 pt-2">
-        {tags?.map((t, index) => {
-          return (
-            <div
-              key={index}
-              className="badge badge-primary me-1 mb-2"
-            >
-              {t}
-            </div>
-          );
-        })}
+    <Link to={{ pathname: "/extra", search: state?.extraSearch ?? "" }}
+      className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-highlight">
+      <ArrowLeft className="size-4" />{t("gen.extra")}
+    </Link>
+  );
+}
+
+function ExtraHeader({ post }) {
+  const { t, i18n } = useTranslation();
+  const { source, tags, publishedAt, downloads } = post;
+  const date = publishedAt && new Date(publishedAt);
+  return (
+    <header className="mb-6">
+      <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+        <ExtraLink />
+        <a href={"https://" + source.id + ".com/"} target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-2 border-l border-input pl-4 font-medium hover:text-highlight">
+          <span className={cn("size-2 rounded-full", source.color)} />{source.name}<ExternalLink className="size-3.5" />
+        </a>
       </div>
-    </div>
-  );
-};
-
-const ExtraDesigners = ({ user, vendor, pfp }) => {
-  const { t } = useTranslation();
-  var link;
-
-  if (vendor === "minemev") {
-    link = "https://minemev.com/u/" + user;
-  } else if (vendor === "redenmc") {
-    link = "https://redenmc.com/@" + user;
-  } else if (vendor === "choculaterie") {
-    link = "https://choculaterie.com/users/" + user;
-  }
-
-  return (
-    <div>
-      <ul className="list bg-base-200 rounded-box shadow-md mb-4 md:w-3xs lg:w-xs 2xl:w-md">
-  
-        <li className="p-4 pb-2 text-xs opacity-60 tracking-wide">{t("post.designers")}</li>
-
-        <Link to={link} target="_blank">
-          <li className="list-row">
-            <Avatar avatarUrl={pfp} external={true} />
-            <div>
-              {user && (<div>{user}</div>)}
-              <div className="text-xs font-semibold opacity-60">{vendor.toUpperCase()}</div>
-            </div>
-          </li>
-        </Link>
-        
-      </ul>
-    </div>
-  );
-};
-
-const ExtraVersions = ({ versions }) => {
-  const { t } = useTranslation();
-
-  return (
-    <div className="bg-base-200 rounded-box shadow-md mb-4 md:w-3xs lg:w-xs 2xl:w-md">
-      <div className="p-4 pb-2 text-xs opacity-60 tracking-wide">{t("gen.versions")}</div>
-      <div className="p-4 pt-2">
-        {versions.length === 0
-          ? <div className="badge badge-sm badge-primary">{t("gen.unknown")}</div>
-          : versions?.map((v, index) => (
-            <div
-              key={index}
-              className="badge badge-sm badge-primary me-1 mb-2"
-            >
-              {v}
-            </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export const ExtraDownloads = ({ vendor, postId }) => {
-  const { t } = useTranslation();
-  const { data: downloads, isFetching } = useFetchExtraDownloads(vendor, postId);
-
-  return (
-    <div>
-      <ul className="list bg-base-200 rounded-box shadow-md mb-4 w-full">
-        <li className="p-4 pb-2 text-xs opacity-60 tracking-wide">
-          {t("post.downloads")}
-          {isFetching && <span className="loading loading-spinner ms-2" />}
-        </li>
-        {downloads?.map((download, index) => (
-          <li key={index} className="list-row items-center font-bold">
-            <a href={download.file} className="btn btn-primary btn-square"><Download /></a>
-            <div className="line-clamp-2">{download.default_file_name}</div>
-          </li>
-        ))}
-        {!downloads && !isFetching && <li className="list-row items-center font-bold">{t("post.no_downloads")}</li>}
-      </ul>
-    </div>
-  );
-};
-
-const ExtraPostPage = () => {
-  const { t } = useTranslation();
-  const { vendor, id: postId } = useParams();
-  const { data: post, isPending, error } = useFetchExtraPost(vendor, postId);
-
-  if (isPending) {
-    return (
-      <div className="flex h-screen justify-center items-center">
-        <span className="loading loading-spinner loading-xl" />
-      </div>
-    );
-  }
-
-  if (error) {
-    toast.error(error.message);
-    return;
-  }
-
-  return (
-    <div className="px-8 py-8">
-      <div className="md:flex mb-8">
-
-        <div className="w-full">
-          <ExtraCarousel image_urls={post.images} video_urls={[post.yt_link]} />
-
-          <div className="text-2xl font-semibold w-full">
-            {post.post_name}
-          </div>
-
-          <div className="flex my-4 me-8 justify-end items-center">
-            <div className="flex gap-3">
-              <button
-                className="flex p-2 rounded-full bg-base-300 shadow-2xl gap-2 cursor-pointer"
-                onClick={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  toast.success(t("post.link_copied"));
-                }}
-              >
-                <Share2 />{t("post.share")}
-              </button>
-            </div>
-          </div>
-
-          <div className="prose whitespace-pre-wrap max-w-none my-8 me-8">
-            {post.description_md ? post.description_md : post.description}
-          </div>
+      <h1 className="mt-5 mb-4 text-3xl leading-tight font-bold tracking-[-0.035em] wrap-anywhere sm:text-4xl xl:text-[40px]">
+        {post.title}
+      </h1>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          {date && Number.isFinite(date.getTime()) && (
+            <time dateTime={publishedAt} className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-4" />
+              {date.toLocaleDateString(i18n.resolvedLanguage, { dateStyle: "medium" })}
+            </time>
+          )}
+          {Number.isFinite(downloads) && (
+            <span className="inline-flex items-center gap-1.5 tabular-nums" title={t("post.downloads")}>
+              <Download className="size-4" />{downloads.toLocaleString(i18n.resolvedLanguage)}
+              <span className="sr-only">{t("post.downloads")}</span>
+            </span>
+          )}
         </div>
-
-        <div className="md:w-3xs lg:w-xs 2xl:w-md">
-          <ExtraTags tags={post?.tags} />
-          <ExtraDesigners vendor={vendor} user={post?.User} pfp={post?.userProfilePictureUrl} />
-          <ExtraVersions versions={post?.versions} />
-          <ExtraDownloads vendor={vendor} postId={postId} />
-        </div>
-
+        {tags.length > 0 && (
+          <div className="flex min-w-0 flex-wrap gap-1.5 max-sm:order-last max-sm:basis-full sm:flex-1 sm:border-l sm:border-input sm:pl-4">
+            {tags.map(tag => <Tag key={tag.id} tag={tag} />)}
+          </div>
+        )}
+        <div className="ml-auto"><ShareLink /></div>
       </div>
-    </div>
+    </header>
   );
-};
+}
 
-export default ExtraPostPage;
+function ExtraDesigners({ post }) {
+  const { t } = useTranslation();
+  const { creators, owner, profileUrl } = post;
+  if (!creators && !profileUrl) return null;
+  const separateCredit = creators && creators !== owner.display_name;
+  return (
+    <DesignersPanel>
+      {separateCredit && <p className="text-sm font-medium wrap-anywhere">{creators}</p>}
+      {profileUrl && (
+        <a href={profileUrl} target="_blank" rel="noreferrer"
+          className={cn("flex items-center gap-2.5 text-sm font-medium wrap-anywhere hover:text-highlight",
+            separateCredit && "mt-4 border-t border-border pt-4")}>
+          <UserAvatar profile={owner} previewUrl={owner.picture} />
+          <span className="min-w-0">
+            {separateCredit && <span className="block text-xs font-normal text-muted-foreground">{t("post.posted_by")}</span>}
+            {owner.display_name}
+          </span>
+          <ExternalLink className="ml-auto size-4 shrink-0 text-muted-foreground" />
+        </a>
+      )}
+    </DesignersPanel>
+  );
+}
+
+export default function ExtraPostPage() {
+  const { t, i18n } = useTranslation();
+  const { vendor, id } = useParams();
+  const query = useFetchExtraPost(vendor, id);
+  const post = extraDetails(query.data, vendor, id, i18n.resolvedLanguage);
+
+  return (
+    <PostPageFrame query={query} back={<ExtraLink />}>
+      {post && (
+        <PostArticle key={vendor + "/" + id} title={post.title} header={<ExtraHeader post={post} />} sidebar={
+          <>
+            <ExtraDesigners post={post} />
+            <PostOutput output={post.output} />
+            <PostVersions ranges={post.versionLabels.length ? post.versionLabels : [t("gen.unknown")]} />
+            <DownloadPanel post={post} />
+          </>
+        }>
+          <PostGallery images={post.images} videos={post.videos} title={post.title} external
+            fallback={!post.description && (
+              <div className="grid aspect-video place-items-center rounded-2xl border border-border bg-muted">
+                <PostImage large />
+              </div>
+            )} />
+          {post.description && (
+            <Suspense fallback={<Loading className="max-lg:order-3" />}>
+              <ExtraDescription description={post.description} />
+            </Suspense>
+          )}
+        </PostArticle>
+      )}
+    </PostPageFrame>
+  );
+}

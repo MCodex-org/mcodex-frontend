@@ -1,26 +1,27 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "./App";
-import RegisterPage from "./pages/RegisterPage.jsx";
-import CreateProfilePage from "./pages/CreateProfilePage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
-import CreatePostPage from "./pages/CreatePostPage.jsx";
+import AuthLayout from "./components/AuthLayout.jsx";
 import PostsPage from "./pages/PostsPage.jsx";
-import PostPage from "./pages/PostPage.jsx";
-import ProfilePage from "./pages/ProfilePage.jsx";
-import EditPostTranslationPage from "./pages/EditPostTranslationPage.jsx";
-import ProfileSettingsPage from "./pages/ProfileSettingsPage.jsx";
 import AuthGuard from "./components/AuthGuard.jsx";
-import OAuthCallbackPage from "./pages/OAuthCallbackPage.jsx";
-import EditPostPage from "./pages/EditPostPage.jsx";
-import EditPostFilesPage from "./pages/EditPostFilesPage.jsx";
-import AddTranslationPage from "./pages/AddTranslationPage.jsx";
-import ExtraPage from "./pages/ExtraPage.jsx";
-import ExtraPostPage from "./pages/ExtraPostPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
+import { lazyWithReload } from "./components/lazyWithReload.js";
 
-import ForumsPage from "./pages/ForumsPage.jsx";
-import CreateForumPage from "./pages/CreateForumPage.jsx";
-import ForumThreadPage from "./pages/ForumThreadPage.jsx";
+const AuthForm = lazyWithReload(() => import("./components/AuthForm.jsx"));
+const CreateProfilePage = lazyWithReload(() => import("./pages/CreateProfilePage.jsx"));
+const DashboardPage = lazyWithReload(() => import("./pages/DashboardPage.jsx"));
+const CreatePostPage = lazyWithReload(() => import("./pages/CreatePostPage.jsx"));
+const PostPage = lazyWithReload(() => import("./pages/PostPage.jsx"));
+const ProfilePage = lazyWithReload(() => import("./pages/ProfilePage.jsx"));
+const ProfileSettingsPage = lazyWithReload(() => import("./pages/ProfileSettingsPage.jsx"));
+const OAuthCallbackPage = lazyWithReload(() => import("./pages/OAuthCallbackPage.jsx"));
+const EditPostPage = lazyWithReload(() => import("./pages/EditPostPage.jsx"));
+const AddTranslationPage = lazyWithReload(() => import("./pages/AddTranslationPage.jsx"));
+const ExtraPage = lazyWithReload(() => import("./pages/ExtraPage.jsx"));
+const ExtraPostPage = lazyWithReload(() => import("./pages/ExtraPostPage.jsx"));
+const ForumsPage = lazyWithReload(() => import("./pages/ForumsPage.jsx"));
+const CreateForumPage = lazyWithReload(() => import("./pages/CreateForumPage.jsx"));
+const ForumThreadPage = lazyWithReload(() => import("./pages/ForumThreadPage.jsx"));
+const PolicyPage = lazyWithReload(() => import("./pages/PolicyPage.jsx"));
 
 const router = createBrowserRouter([
   {
@@ -39,19 +40,29 @@ const router = createBrowserRouter([
       { path: "createpost", element: <AuthGuard><CreatePostPage /></AuthGuard> },
       { path: "addtranslation/:id", element: <AuthGuard><AddTranslationPage /></AuthGuard> },
       { path: "editpost/:id", element: <AuthGuard><EditPostPage /></AuthGuard> },
-      { path: "editpostfiles/:id", element: <AuthGuard><EditPostFilesPage /></AuthGuard> },
-      { path: "edittranslation/:lang/:id", element: <AuthGuard><EditPostTranslationPage /></AuthGuard> },
+      { path: "editpostfiles/:id", element: <AuthGuard><EditPostPage files /></AuthGuard> },
+      { path: "edittranslation/:lang/:id", element: <AuthGuard><EditPostPage /></AuthGuard> },
       { path: "u/:username", element: <ProfilePage /> },
       { path: "profilesettings", element: <AuthGuard><ProfileSettingsPage /></AuthGuard> },
       { path: "extra", element: <ExtraPage /> },
-      { path: "extra/:vendor/:id", element: <ExtraPostPage />}
+      { path: "extra/:vendor/:id", element: <ExtraPostPage /> },
+      ...["terms", "privacy", "cookies"].map(policy => ({
+        path: policy,
+        element: <PolicyPage policy={policy} />,
+      })),
+      { path: "*", element: <NotFoundPage /> },
     ]
   },
-  { path: "/register", element: <RegisterPage /> },
-  { path: "/createprofile", element: <AuthGuard requireProfile={false}><CreateProfilePage /></AuthGuard> },
-  { path: "/login", element: <LoginPage /> },
-  { path: "/auth/callback/google", element: <OAuthCallbackPage /> },
-  { path: "/auth/callback/github", element: <OAuthCallbackPage /> }
+  {
+    element: <AuthLayout />,
+    children: [
+      { path: "/login", element: <AuthGuard mode="guest"><AuthForm key="login" /></AuthGuard> },
+      { path: "/register", element: <AuthGuard mode="guest"><AuthForm key="register" registering /></AuthGuard> },
+      { path: "/createprofile", element: <AuthGuard mode="setup"><CreateProfilePage /></AuthGuard> },
+      { path: "/auth/callback/google", element: <OAuthCallbackPage /> },
+      { path: "/auth/callback/github", element: <OAuthCallbackPage /> },
+    ],
+  },
 ]);
 
 export default router;

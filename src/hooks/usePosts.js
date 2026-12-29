@@ -1,11 +1,13 @@
 import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/stores/authStore";
 
 const BASE_URL = import.meta.env.VITE_SERVER_URL;
 
-const fetchPosts = async (filterData, lang) => {
+const fetchPosts = async (filterData, lang, signal) => {
   try {
     const response = await axios.get(`${BASE_URL}/api/posts`, {
+      signal,
       params: {
         search: filterData.search,
         by: filterData.by,
@@ -29,54 +31,17 @@ const fetchPosts = async (filterData, lang) => {
       throw new Error(response.data.message || "Failed to fetch posts");
     }
     
-    console.log(response.data.data);
     return response.data.data;
   } catch (err) {
     const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(err);
     throw new Error(errMsg);
   }
 };
 
-const fetchPost = async (postId, lang) => {
-  try {
-    const response = await axios.get(`${BASE_URL}/api/posts/${postId}`, {
-      params: {
-        lang: lang
-      }
-    });
-
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to fetch post");
-    }
-    
-    console.log(response.data.data);
-    return response.data.data;
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
-};
-
-const fetchPostFiles = async (postId) => {
-  try {
-    const response = await axios.get(`${BASE_URL}/api/posts/files/${postId}`);
-
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to fetch post files");
-    }
-    
-    console.log(response.data.data);
-    return response.data.data;
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
+const fetchPost = async (postId, lang, signal) => {
+  const { data } = await axios.get(`${BASE_URL}/api/posts/${postId}`, { params: { lang }, signal });
+  if (!data.success) throw new Error(data.message || "Failed to fetch post");
+  return data.data;
 };
 
 const fetchDownloads = async (postId) => {
@@ -97,190 +62,47 @@ const fetchDownloads = async (postId) => {
   }
 };
 
-const fetchDashboard = async (lang) => {
-  try {
-    const response = await axios.get(`${BASE_URL}/api/posts/dashboard`, {
-      params: {
-        lang: lang
-      }
-    });
-
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to fetch posts");
-    }
-
-    console.log(response.data.data);
-    return response.data.data;
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(err);
-    throw new Error(errMsg);
-  }
+const fetchDashboard = async (params, signal) => {
+  const { data } = await axios.get(`${BASE_URL}/api/posts/dashboard`, { params, signal });
+  if (!data.success) throw new Error(data.message || "Failed to fetch dashboard posts");
+  return data.data;
 };
 
-const createPost = async (postData) => {
-  try {
-    const response = await axios.post(`${BASE_URL}/api/posts`, postData);
-
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to create post");
-    }
-    
-    return response.data.data;
-    
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
+const createPost = async postData => {
+  const { data } = await axios.post(`${BASE_URL}/api/posts`, postData);
+  if (!data.success) throw new Error(data.message);
+  return data.data;
 };
 
 const createPostTranslation = async ({ postId, translationData }) => {
-  try {
-    console.log(translationData);
-    const response = await axios.post(`${BASE_URL}/api/posts/${postId}`, translationData);
-
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to create post translation");
-    }
-    
-    return response.data.data;
-
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
+  const { data } = await axios.post(`${BASE_URL}/api/posts/${postId}`, translationData);
+  if (!data.success) throw new Error(data.message);
+  return data.data;
 };
 
-const updatePost = async (postData) => {
-  try {
-    const response = await axios.put(`${BASE_URL}/api/posts/${postData.get("post_id")}`, postData);
+// Localhost uses a development-only Vite route. Production always calls the public API directly.
+const extraApi = import.meta.env.DEV ? "/__extra" : "https://minemev.com/api";
 
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to update post");
-    }
-    
-    return response.data.data;
-
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
-};
-
-const updatePostFiles = async (postData) => {
-  try {
-    const response = await axios.put(`${BASE_URL}/api/posts/files/${postData.get("post_id")}`, postData);
-
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to update post");
-    }
-    
-    return response.data.data;
-
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
-};
-
-const updatePostTranslation = async ({ postId, lang, translationData }) => {
-  try {
-    const response = await axios.put(`${BASE_URL}/api/posts/${postId}/translations/${lang}`, translationData);
-
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Failed to update post translation");
-    }
-    
-    return response.data.data;
-
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
-};
-
-const fetchExtraPosts = async (filterData) => {
-  try {
-    const response = await axios.get("https://minemev.com/api/search", {
-      params: filterData,
-      withCredentials: false
-    });
-    
-    console.log(response.data);
-    return response.data;
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.error(errorData?.message);
-    throw new Error(errMsg);
-  }
-};
-
-const fetchExtraPost = async (vendor, postId) => {
-  try {
-    const response = await axios.get(`https://minemev.com/api/details/${vendor}/${postId}`, {
-      withCredentials: false
-    });
-    
-    console.log(response.data);
-    return response.data;
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
-};
-
-const fetchExtraDownloads = async (vendor, postId) => {
-  try {
-    const response = await axios.get(`https://minemev.com/api/files/${vendor}/${postId}`, {
-      withCredentials: false
-    });
-    
-    console.log(response.data);
-    return response.data;
-  } catch (err) {
-    const errMsg = err.response?.data?.message || err.message || "An error occured";
-    const errorData = err.response?.data;
-    console.log(errorData?.message);
-    throw new Error(errMsg);
-  }
-};
-
-
+async function fetchExtra(path, signal, params) {
+  const { data } = await axios.get(extraApi + path, { params, signal, withCredentials: false });
+  if (!data || typeof data !== "object") throw new Error("Invalid Extra response");
+  return data;
+}
 
 export const useFetchPosts = (filterData, lang) => {
   return useQuery({
     queryKey: ["posts", filterData, lang],
-    queryFn: () => fetchPosts(filterData, lang),
-    keepPreviousData: true
+    queryFn: ({ signal }) => fetchPosts(filterData, lang, signal),
+    retry: 1
   });
 };
 
 export const useFetchPost = (postId, lang) => {
+  const user = useAuthStore(state => state.user);
   return useQuery({
-    queryKey: ["post", postId, lang],
-    queryFn: () => fetchPost(postId, lang),
-    enabled: !!postId
-  });
-};
-
-export const useFetchPostFiles = (postId) => {
-  return useQuery({
-    queryKey: ["postFiles", postId],
-    queryFn: () => fetchPostFiles(postId),
+    queryKey: ["post", postId, user, lang],
+    queryFn: ({ signal }) => fetchPost(postId, lang, signal),
+    retry: (failures, error) => error.response?.status !== 404 && failures < 1,
     enabled: !!postId
   });
 };
@@ -289,172 +111,141 @@ export const useFetchDownloads = (postId) => {
   return useQuery({
     queryKey: ["downloads", postId],
     queryFn: () => fetchDownloads(postId),
-    enabled: false
+    retry: 1
   });
 };
 
-export const useFetchDashboard = (lang) => {
+export const useFetchDashboard = (params) => {
+  const user = useAuthStore(state => state.user);
   return useQuery({
-    queryKey: ["dashboard", lang],
-    queryFn: () => fetchDashboard(lang)
+    queryKey: ["dashboard", user, params],
+    queryFn: ({ signal }) => fetchDashboard(params, signal),
+    enabled: !!user,
+    staleTime: 0,
+    retry: 1,
   });
 };
 
-export const useCreatePost = () => {
+export const useDeletePost = () => {
   const queryClient = useQueryClient();
-  
+  return useMutation({
+    mutationFn: postId => axios.delete(`${BASE_URL}/api/posts/${postId}`),
+    onSuccess: (_response, postId) => {
+      for (const key of ["post", "postEditor", "downloads"]) {
+        queryClient.removeQueries({ queryKey: [key, postId] });
+      }
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+};
+
+export function useCreatePost() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createPost,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
-    onError: (error) => {
-      console.error("Post creation failed:", error.message);
-    }
-  });
-};
-
-export const useCreatePostTranslation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: createPostTranslation,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-    },
-    onError: (error) => {
-      console.error("Post completion failed:", error.message);
-    }
-  });
-};
-
-export const useUpdatePost = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: updatePost,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      queryClient.invalidateQueries({ queryKey: ['post'] });
-    },
-    onError: (error) => {
-      console.error("Post update failed:", error.message);
-    }
-  });
-};
-
-export const useUpdatePostFiles = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: updatePostFiles,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['postFiles'] });
-    },
-    onError: (error) => {
-      console.error("Post update failed:", error.message);
-    }
-  });
-};
-
-export const useUpdatePostTranslation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: updatePostTranslation,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      queryClient.invalidateQueries({ queryKey: ['post'] });
-    },
-    onError: (error) => {
-      console.error("Post translation update failed:", error.message);
-    }
-  });
-};
-
-export const useVote = (postId) => {
-  const queryClient = useQueryClient();
-  console.log("Exectuted0");
-
-  return useMutation({
-    mutationFn: (vote) => axios.post(`${BASE_URL}/api/vote/${postId}/vote`, { vote }).then(r => r.data),
-    onMutate: async (newVote) => {
-      await queryClient.cancelQueries(["post", postId]);
-      await queryClient.cancelQueries(["posts"]);
-
-      const previousPost = queryClient.getQueryData(["post", postId]);
-      const previousPosts = queryClient.getQueryData(["posts"]);
-
-      const prevUserVote = previousPost?.vote ?? 0;
-      const prevCached = previousPost?.cached_vote_count ?? 0;
-
-      let delta = 0;
-      if (prevUserVote === newVote) {
-        delta = -newVote;
-      } else if (prevUserVote === 0) {
-        delta = newVote;
-      } else {
-        delta = newVote - prevUserVote;
-      }
-
-      if (previousPost) {
-        queryClient.setQueryData(["post", postId], old => ({
-          ...old,
-          vote: prevUserVote === newVote ? 0 : newVote,
-          cached_vote_count: old.cached_vote_count + delta
-        }));
-      }
-
-      if (previousPosts) {
-        queryClient.setQueryData(["posts"], old => {
-          if (!old) return old;
-          return {
-            ...old,
-            data: old.data.map(p =>
-              p.id === postId ? { ...p, cached_vote_count: p.cached_vote_count + delta} : p
-            )
-          };
-        });
-      }
-
-      return { previousPost, previousPosts };
-    },
-
-    onError: (err, newVote, context) => {
-      if (context?.previousPost) {
-        queryClient.setQueryData(["post", postId], context.previousPost);
-      }
-      if (context?.previousPosts) {
-        queryClient.setQueryData(["posts"], context.previousPosts);
-      }
-    },
-
-    onSettled: () => {
-      queryClient.invalidateQueries(["post", postId]);
-      queryClient.invalidateQueries(["posts"]);
-    }
-  });
-};
-
-export const useFetchExtraPosts = (filterData) => {
-  return useQuery({
-    queryKey: ["extraPosts", filterData],
-    queryFn: () => fetchExtraPosts(filterData),
-    keepPreviousData: true
-  });
-};
-
-export const useFetchExtraPost = (vendor, postId) => {
-  return useQuery({
-    queryKey: ["extraPost", vendor, postId],
-    queryFn: () => fetchExtraPost(vendor, postId),
-    enabled: !!postId
   });
 }
 
-export const useFetchExtraDownloads = (vendor, postId) => {
+export function useCreatePostTranslation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createPostTranslation,
+    onSuccess: (_, { postId }) => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["post", postId] });
+      queryClient.invalidateQueries({ queryKey: ["postEditor", postId] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+}
+
+export function usePostEditor(id) {
+  const user = useAuthStore(state => state.user);
   return useQuery({
-    queryKey: ["extraDownloads", vendor, postId],
-    queryFn: () => fetchExtraDownloads(vendor, postId)
+    queryKey: ["postEditor", id, user],
+    queryFn: async ({ signal }) => {
+      const { data } = await axios.get(`${BASE_URL}/api/posts/${id}/edit`, { signal });
+      if (!data.success) throw new Error(data.message);
+      return data.data;
+    },
+    retry: false,
+    gcTime: 0,
+  });
+}
+
+export function useUpdatePost(id) {
+  const queryClient = useQueryClient();
+  const user = useAuthStore(state => state.user);
+  return useMutation({
+    mutationFn: async payload => {
+      const { data } = await axios.put(`${BASE_URL}/api/posts/${id}`, payload);
+      if (!data.success) throw new Error(data.message);
+      return data.data;
+    },
+    onSuccess: saved => {
+      queryClient.setQueryData(["postEditor", id, user], saved);
+      for (const queryKey of [["posts"], ["dashboard"], ["post", id], ["downloads", id]]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
+    },
+  });
+}
+
+export const useVote = (postId) => {
+  const queryClient = useQueryClient();
+  const user = useAuthStore(state => state.user);
+  // Only this viewer's vote changes, but the public count changes for everyone.
+  const detail = { queryKey: ["post", postId, user] };
+
+  return useMutation({
+    mutationFn: async vote => {
+      const { data } = await axios.post(`${BASE_URL}/api/vote/${postId}/vote`, { vote });
+      if (!data.success) throw new Error(data.message || "Failed to vote");
+    },
+    onMutate: async direction => {
+      await queryClient.cancelQueries(detail);
+      const snapshots = queryClient.getQueriesData(detail);
+      queryClient.setQueriesData(detail, post => {
+        if (!post) return post;
+        const previous = post.vote ?? 0;
+        const vote = previous === direction ? 0 : direction;
+        return { ...post, vote, cached_vote_count: (post.cached_vote_count ?? 0) + vote - previous };
+      });
+      return snapshots;
+    },
+    onError: (_error, _direction, snapshots) => {
+      snapshots?.forEach(([key, post]) => queryClient.setQueryData(key, post));
+    },
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["post", postId] }),
+      queryClient.invalidateQueries({ queryKey: ["posts"] }),
+    ]),
   });
 };
+
+export const useFetchExtraPosts = ({ page, search, sort }) => {
+  const params = { page, search, sort, pagesize: 40 };
+  return useQuery({
+    queryKey: ["extraPosts", params],
+    queryFn: ({ signal }) => fetchExtra("/search", signal, params),
+    staleTime: 60_000,
+    retry: 1,
+  });
+};
+
+function useExtraResource(resource, vendor, postId) {
+  return useQuery({
+    queryKey: ["extra", resource, vendor, postId],
+    queryFn: ({ signal }) => fetchExtra(`/${resource}/${encodeURIComponent(vendor)}/${encodeURIComponent(postId)}/`, signal),
+    staleTime: 60_000,
+    retry: 1,
+  });
+}
+
+export const useFetchExtraPost = (vendor, postId) => useExtraResource("details", vendor, postId);
+export const useFetchExtraDownloads = (vendor, postId) => useExtraResource("files", vendor, postId);
