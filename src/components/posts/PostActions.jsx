@@ -1,5 +1,5 @@
 import { ArrowBigDown, ArrowBigUp, MessagesSquare } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { useVote } from "@/hooks/usePosts";
@@ -38,13 +38,15 @@ function Vote({ post }) {
 export function PostActions({ post }) {
   const { user, profile } = useAuthStore();
   const { state } = useLocation();
+  const navigate = useNavigate();
   const forum = post.approval_status === 1 || post.owner_id === user || profile?.access?.forums;
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
       {post.approval_status === 1 && <><Vote post={post} /><ShareLink /></>}
       {profile?.access?.posts && post.revision && state?.staffSearch !== undefined &&
-        <ReviewActions item={{ ...post, title: post.translation?.title }} state={state} />}
+        <ReviewActions item={{ ...post, title: post.translation?.title, username: post.owner?.username }} state={state}
+          onDeleted={() => navigate("/staff" + state.staffSearch, { replace: true })} />}
       {forum && <Button asChild variant="outline" className="max-sm:ml-auto">
         <Link to={`/posts/${post.id}/forum`}><MessagesSquare />{t("browser.farmForum")}</Link>
       </Button>}

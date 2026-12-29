@@ -151,17 +151,20 @@ export function usePostVisibility(id) {
   });
 }
 
+export function clearDeletedPost(queryClient, postId) {
+  for (const key of ["post", "postEditor", "downloads"]) {
+    queryClient.removeQueries({ queryKey: [key, postId] });
+  }
+  for (const queryKey of [["posts"], ["dashboard"], ["staff", "posts"], ["staff", "forums"], ["forums"]]) {
+    queryClient.invalidateQueries({ queryKey });
+  }
+}
+
 export const useDeletePost = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: postId => axios.delete(`${BASE_URL}/api/posts/${postId}`),
-    onSuccess: (_response, postId) => {
-      for (const key of ["post", "postEditor", "downloads"]) {
-        queryClient.removeQueries({ queryKey: [key, postId] });
-      }
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: (_response, postId) => clearDeletedPost(queryClient, postId),
   });
 };
 

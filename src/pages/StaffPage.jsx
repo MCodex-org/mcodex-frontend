@@ -35,7 +35,7 @@ const meta = "mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute
 const actions = "flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end";
 const badge = "inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium";
 
-function PostRow({ item }) {
+function PostRow({ item, onDeleted }) {
   const { t, i18n } = useTranslation();
   const { search } = useLocation();
   const state = { staffSearch: search };
@@ -52,14 +52,14 @@ function PostRow({ item }) {
             <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString(i18n.resolvedLanguage, { dateStyle: "medium" })}</time>
             {item.unlisted && <span>{t("browser.unlisted")}</span>}
             <span className="uppercase">{item.available_translations.join(" · ")}</span>
+            <span className="md:hidden"><Status value={item.approval_status} /></span>
           </p>
           {item.reject_reason && <p className="mt-1 line-clamp-2 text-sm wrap-anywhere text-destructive">{item.reject_reason}</p>}
         </div>
       </Link>
-      <div className="max-sm:hidden"><Status value={item.approval_status} /></div>
-      <div className={actions + " lg:min-w-72"}>
-        <span className="mr-auto sm:hidden"><Status value={item.approval_status} /></span>
-        <ReviewActions item={item} state={state} />
+      <div className="max-md:hidden"><Status value={item.approval_status} /></div>
+      <div className={actions + " max-md:w-full lg:min-w-72"}>
+        <ReviewActions item={item} state={state} onDeleted={onDeleted} />
       </div>
     </li>
   );
@@ -217,7 +217,8 @@ function Panel({ section, available, user }) {
         ) : (
           <>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-              {data.map(item => <Row key={item.id} item={item} open={action => setDialog({ item, action })} />)}
+              {data.map(item => <Row key={item.id} item={item} open={action => setDialog({ item, action })}
+                onDeleted={() => { if (data.length === 1 && page > 1) update({ page: page - 1 }); }} />)}
             </ul>
             <Pagination page={page} count={Number(data[0].count)} onChange={page => update({ page })} />
           </>
