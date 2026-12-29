@@ -10,7 +10,9 @@ export const post = {
     disabled: "Disabled",
     link_copied: "Link copied",
     share: "Share",
-    not_approved_yet: "NOT APPROVED YET",
+    pending: "Pending review",
+    rejected: "Post rejected",
+    noReason: "No reason was provided.",
     no_posts: "No posts available",
   },
   zh: {
@@ -24,7 +26,9 @@ export const post = {
     disabled: "已禁用",
     link_copied: "链接已复制",
     share: "分享",
-    not_approved_yet: "尚未通过审核",
+    pending: "等待审核",
+    rejected: "帖子已被拒绝",
+    noReason: "未提供拒绝原因。",
     no_posts: "暂无帖子",
   },
   tr: {
@@ -38,7 +42,9 @@ export const post = {
     disabled: "Devre Dışı",
     link_copied: "Bağlantı Yok",
     share: "Paylaş",
-    not_approved_yet: "DAHA ONAYLANMADI",
+    pending: "İnceleme bekleniyor",
+    rejected: "Paylaşım reddedildi",
+    noReason: "Red nedeni belirtilmedi.",
     no_posts: "Mevcut Paylaşım Yok",
   },
   lt: {
@@ -52,7 +58,9 @@ export const post = {
     disabled: "Išjungta",
     link_copied: "Nuoroda nukopijuota",
     share: "Dalintis",
-    not_approved_yet: "DAR NEPATVIRTINTA",
+    pending: "Laukiama peržiūros",
+    rejected: "Įrašas atmestas",
+    noReason: "Atmetimo priežastis nenurodyta.",
     no_posts: "Įrašų nėra",
   },
 };

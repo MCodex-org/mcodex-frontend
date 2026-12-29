@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Download, FileText, Gauge, Layers, UsersRound } from "lucide-react";
+import { ArrowLeft, ChevronRight, CircleX, Clock3, Download, FileText, Gauge, Layers, UsersRound } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { versionRanges } from "@/lib/versionRanges";
@@ -67,8 +67,31 @@ function Author({ person, op = false }) {
   ) : <span className={style}>{content}</span>;
 }
 
+function ReviewNotice({ post }) {
+  const { t } = useTranslation();
+  if (post.approval_status === -1) {
+    return (
+      <div role="status" className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm">
+        <CircleX aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-rose-700 dark:text-rose-400" />
+        <div className="min-w-0">
+          <p className="font-semibold text-rose-700 dark:text-rose-400">{t("post.rejected")}</p>
+          <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{post.reject_reason?.trim() || t("post.noReason")}</p>
+        </div>
+      </div>
+    );
+  }
+  if (post.approval_status === 0) {
+    return (
+      <p role="status" className="mt-4 flex items-center gap-2.5 rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm font-medium text-highlight">
+        <Clock3 aria-hidden="true" className="size-4 shrink-0" />{t("post.pending")}
+      </p>
+    );
+  }
+  return null;
+}
+
 export function PostHeader({ post }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const tagGroups = useMetaStore(state => state.tags);
   const tags = tagGroups.flatMap(group => group.tags).filter(tag => post.tags?.includes(tag.id));
   const date = post.created_at && new Date(post.created_at);
@@ -99,11 +122,7 @@ export function PostHeader({ post }) {
         </div>
         <PostActions post={post} />
       </div>
-      {post.approval_status !== 1 && (
-        <p className="mt-4 rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm font-medium text-highlight">
-          {t("post.not_approved_yet")}
-        </p>
-      )}
+      <ReviewNotice post={post} />
     </header>
   );
 }
