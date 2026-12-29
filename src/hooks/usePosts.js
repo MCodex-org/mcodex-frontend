@@ -126,6 +126,24 @@ export const useFetchDashboard = (params) => {
   });
 };
 
+export function usePostRecommendation(id) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ recommended, revision }) => {
+      const url = `${BASE_URL}/api/staff/posts/${encodeURIComponent(id)}/recommendation`;
+      const { data } = await axios.put(url, { recommended, revision });
+      return data.data;
+    },
+    onError: error => {
+      if (error.response?.data?.code === "FORBIDDEN") useAuthStore.getState().fetchProfile();
+    },
+    onSettled: () => Promise.all(
+      [["staff", "posts"], ["post", id], ["posts"], ["dashboard"]].map(queryKey =>
+        client.invalidateQueries({ queryKey }))
+    ),
+  });
+}
+
 export function usePostVisibility(id) {
   const queryClient = useQueryClient();
   const user = useAuthStore(state => state.user);

@@ -58,7 +58,7 @@ function PostRow({ item, onDeleted }) {
         </div>
       </Link>
       <div className="max-md:hidden"><Status value={item.approval_status} /></div>
-      <div className={actions + " max-md:w-full lg:min-w-72"}>
+      <div className={actions + " max-md:w-full lg:min-w-80"}>
         <ReviewActions item={item} state={state} onDeleted={onDeleted} />
       </div>
     </li>
