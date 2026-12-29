@@ -4,12 +4,7 @@ import { useTranslation } from "react-i18next";
 export function Brand({ compact = true }) {
   return (
     <Link to="/posts" className="inline-flex shrink-0 items-center gap-2.5 text-xl max-[360px]:gap-1 max-[360px]:text-base font-bold tracking-tight text-foreground sm:text-[23px]">
-      <svg viewBox="0 0 32 34" className="size-8 max-[360px]:size-6" aria-hidden="true">
-        <path fill="#ffa461" d="M16 0 31 8 16 16 1 8z" />
-        <path fill="#ff8038" d="M1 10 15 17.5V34L1 26.5z" />
-        <path fill="#ed5c1c" d="M17 17.5 31 10v16.5L17 34z" />
-        <path fill="#080808" d="m5 17 2.4 1.25v7L5 24zm4.5 2.4 2.4 1.25v7l-2.4-1.25zM21 20l6-3.2v2.8l-3.5 1.9v3.8l3.5-1.9v2.8l-6 3.2z" />
-      </svg>
+      <img src="/logo.svg?v=2" alt="" className="size-8 max-[360px]:size-6" />
       <span className={compact ? "max-[380px]:sr-only" : undefined}>MCodex</span>
     </Link>
   );
