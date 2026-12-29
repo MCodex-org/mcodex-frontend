@@ -9,12 +9,13 @@ import { gen } from "./general.js";
 import { post } from "./post.js";
 import { createProfile, profile } from "./profile.js";
 import { footer, site } from "./site.js";
+import { staff } from "./staff.js";
 import { thread } from "./thread.js";
 
 export const languages = { en: "English", zh: "简体中文", tr: "Türkçe", lt: "Lietuvių" };
 
 const sections = {
-  auth, browser, compose, dashboard, extra, filter, footer, forum, gen, home, post, profile, site, thread,
+  auth, browser, compose, dashboard, extra, filter, footer, forum, gen, home, post, profile, site, staff, thread,
   create_post: createPost,
   create_profile: createProfile,
   edit_post: editPost,

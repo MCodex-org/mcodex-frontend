@@ -8,6 +8,7 @@ import { lazyWithReload } from "./components/lazyWithReload.js";
 
 const AuthForm = lazyWithReload(() => import("./components/AuthForm.jsx"));
 const CreateProfilePage = lazyWithReload(() => import("./pages/CreateProfilePage.jsx"));
+const StaffPage = lazyWithReload(() => import("./pages/StaffPage.jsx"));
 const DashboardPage = lazyWithReload(() => import("./pages/DashboardPage.jsx"));
 const CreatePostPage = lazyWithReload(() => import("./pages/CreatePostPage.jsx"));
 const PostPage = lazyWithReload(() => import("./pages/PostPage.jsx"));
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
       { path: "forums", element: <ForumsPage /> },
       { path: "forums/new", element: <AuthGuard><CreateForumPage /></AuthGuard> },
       { path: "forums/:id", element: <ForumThreadPage /> },
+      { path: "staff", element: <AuthGuard><StaffPage /></AuthGuard> },
       { path: "dashboard", element: <AuthGuard><DashboardPage /></AuthGuard> },
       { path: "createpost", element: <AuthGuard><CreatePostPage /></AuthGuard> },
       { path: "addtranslation/:id", element: <AuthGuard><AddTranslationPage /></AuthGuard> },

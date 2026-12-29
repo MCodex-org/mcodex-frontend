@@ -15,7 +15,7 @@ test("public pages have distinct canonical URLs and the home redirect points to 
 
 test("protected and external detail routes do not request metadata or advertise a canonical URL", async ctx => {
   const fetch = ctx.mock.method(globalThis, "fetch");
-  for (const path of ["/login", "/auth/callback/github", "/createpost", "/dashboard", "/editpost/abc",
+  for (const path of ["/login", "/auth/callback/github", "/createpost", "/dashboard", "/staff", "/editpost/abc",
     "/forums/new", "/extra/redenmc/example", "/profilesettings", "/unknown"]) {
     const meta = await pageMetadata(path, env);
     assert.match(headTags(meta), /noindex/);

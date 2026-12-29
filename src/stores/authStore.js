@@ -10,6 +10,7 @@ const SERVER_URL = import.meta.env.VITE_SERVER_URL;
 
 export const useAuthStore = create((set, get) => ({
   initialized: false,
+  banned: false,
   user: null,
   profile: null,
   authLoading: true,
@@ -23,11 +24,11 @@ export const useAuthStore = create((set, get) => ({
       set({ initialized: true });
     }
     if (!await Session.doesSessionExist()) {
-      set({ user: null, profile: null, profileError: false, authLoading: false });
+      set({ user: null, banned: false, profile: null, profileError: false, authLoading: false });
       return false;
     }
     const user = await Session.getUserId();
-    set({ user, profile: null, profileLoading: true });
+    set({ user, banned: false, profile: null, profileLoading: true });
     await get().fetchProfile();
     set({ authLoading: false });
     return true;
@@ -45,7 +46,7 @@ export const useAuthStore = create((set, get) => ({
 
   logout: async () => {
     await Session.signOut();
-    set({ user: null, profile: null, profileError: false, error: null });
+    set({ user: null, banned: false, profile: null, profileError: false, error: null });
   },
 
   socialSignIn: async (provider, returnTo) => {
@@ -74,7 +75,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       const { data } = await axios.get(`${SERVER_URL}/api/profiles/me`);
       if (!data.success || !data.data) throw new Error("Missing profile");
-      set({ profile: data.data, error: null });
+      set({ profile: data.data, banned: false, error: null });
     } catch (err) {
       // A failed request must not turn an existing account into a new profile.
       set({ profile: null, profileError: err.response?.status !== 404 });
@@ -97,7 +98,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       const { data } = await axios.put(`${SERVER_URL}/api/profiles`, changes);
       if (!data.success) return { success: false, code: data.code };
-      set({ profile: data.data, error: null });
+      set({ profile: { ...data.data, access: get().profile?.access }, error: null });
       return data;
     } catch (err) {
       return { success: false, code: err.response?.data?.code };

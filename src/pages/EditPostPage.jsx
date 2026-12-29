@@ -11,7 +11,7 @@ export default function EditPostPage({ files }) {
   const { id, lang } = useParams();
   const [params] = useSearchParams();
   const { state } = useLocation();
-  const dashboard = "/dashboard" + (state?.dashboardSearch ?? "");
+  const dashboard = state?.staffSearch !== undefined ? "/staff" + state.staffSearch : "/dashboard" + (state?.dashboardSearch ?? "");
   const { data, isPending, error, refetch } = usePostEditor(id);
   if (isPending) return <Loading className="min-h-[calc(100dvh-4rem)] bg-background" />;
   if (!data) {
@@ -21,7 +21,7 @@ export default function EditPostPage({ files }) {
         <TriangleAlert className="size-8 text-muted-foreground" />
         <h1 className="text-xl font-semibold">{t(missing ? "browser.postMissing" : "browser.postFailed")}</h1>
         {!missing && <Button onClick={() => refetch()}>{t("browser.retry")}</Button>}
-        <Button variant="outline" asChild><Link to={dashboard}>{t("gen.dashboard")}</Link></Button>
+        <Button variant="outline" asChild><Link to={dashboard}>{t(state?.staffSearch !== undefined ? "staff.title" : "gen.dashboard")}</Link></Button>
       </div>
     );
   }

@@ -44,7 +44,7 @@ export default function PostLayout({
       <form onSubmit={submit} noValidate aria-busy={isPending}
         className={`page-width pt-6 pb-16 sm:pt-9 ${translationOnly ? "max-w-[820px]" : "max-w-[1180px]"}`}>
         <Link to={dashboard} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-highlight">
-          <ArrowLeft className="size-4" />{t("gen.dashboard")}
+          <ArrowLeft className="size-4" />{t(dashboard.startsWith("/staff") ? "staff.title" : "gen.dashboard")}
         </Link>
         <div className="mt-4 mb-6 flex items-center justify-between gap-3 sm:mb-8">
           <div className="min-w-0">

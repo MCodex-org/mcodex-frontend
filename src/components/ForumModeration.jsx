@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useFindOriginal, useForumLabels } from "../hooks/useForums";
 
 // Collect moderation choices here; the parent performs writes and refreshes the question.
-const ForumModeration = ({ thread, busy, onAction, onDelete }) => {
+const ForumModeration = ({ thread, busy, onAction, onDelete, expanded }) => {
   const { data: labels = [], error: labelError } = useForumLabels();
   // Local label edits are saved only when Save labels is pressed. The parent remounts
   // this component after the question changes, restoring selections from the server.
@@ -30,7 +30,7 @@ const ForumModeration = ({ thread, busy, onAction, onDelete }) => {
   const open = thread.status === "open";
   const changed = selected.length !== thread.labels.length || thread.labels.some(label => !selected.includes(label.id));
   return (
-    <details className="group mt-4 rounded-xl border border-border bg-card text-sm">
+    <details open={expanded} className="group mt-4 rounded-xl border border-border bg-card text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl p-4 font-medium hover:bg-accent/40">
         <Settings2 className="size-4 text-muted-foreground" />{t("thread.manage")}
         <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" />

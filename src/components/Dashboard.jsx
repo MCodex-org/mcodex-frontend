@@ -14,7 +14,7 @@ import {
 } from "./ui/dropdown-menu";
 import { Spinner } from "./ui/spinner";
 
-function Status({ value }) {
+export function Status({ value }) {
   const { t } = useTranslation();
   const label = value === 1 ? "gen.approved" : value === -1 ? "browser.rejected" : "browser.pending";
   return (

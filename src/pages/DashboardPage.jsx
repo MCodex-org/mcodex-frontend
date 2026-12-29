@@ -13,7 +13,7 @@ import { Loading } from "@/components/ui/loading";
 import { useFetchDashboard } from "@/hooks/usePosts";
 import { useAuthStore } from "@/stores/authStore";
 
-function DashboardSearch({ search, onChange }) {
+export function DashboardSearch({ search, onChange, placeholder }) {
   const { t } = useTranslation();
   const [term, setTerm] = useState(search);
   return (
@@ -23,7 +23,7 @@ function DashboardSearch({ search, onChange }) {
         onChange({ search: term.trim() });
       }}>
       <Input value={term} onChange={event => setTerm(event.target.value)}
-        placeholder={t("browser.search")} aria-label={t("browser.search")}
+        placeholder={placeholder ?? t("browser.search")} aria-label={placeholder ?? t("browser.search")} maxLength={placeholder ? 160 : undefined}
         className="h-10 rounded-lg bg-card px-10 placeholder-shown:pr-2 dark:bg-card" />
       <Button size="icon-sm" variant="ghost" aria-label={t("gen.search")} className="absolute left-1 text-muted-foreground">
         <Search />

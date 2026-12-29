@@ -82,7 +82,7 @@ function Discussion({ thread, path, commentId, paging }) {
   const [deleting, setDeleting] = useState(null);
   const [composerKey, setComposerKey] = useState(0);
   const fromFarm = thread.post_id && location.state?.fromFarm !== false;
-  const forumPath = (fromFarm ? `/posts/${thread.post_id}/forum` : "/forums") + (location.state?.forumSearch ?? "");
+  const forumPath = location.state?.staffSearch !== undefined ? "/staff" + location.state.staffSearch : (fromFarm ? `/posts/${thread.post_id}/forum` : "/forums") + (location.state?.forumSearch ?? "");
   const forumState = fromFarm ? { forumSearch: location.state?.communitySearch } : undefined;
   const authPath = !user ? "/login" : !profile ? "/createprofile" : null;
   const returnState = { returnTo: createPath(location) };
@@ -169,7 +169,7 @@ function Discussion({ thread, path, commentId, paging }) {
             }}><Reply />{t("thread.reply")}</Button>}
           </div>
         </article>
-        {thread.can_manage && <ForumModeration key={thread.updated_at} thread={thread} busy={busy}
+        {thread.can_manage && <ForumModeration expanded={location.state?.staffSearch !== undefined} key={thread.updated_at} thread={thread} busy={busy}
           onAction={action} onDelete={() => setDeleting(thread.id)} />}
 
         <section id="replies" className="mt-8 scroll-mt-20">

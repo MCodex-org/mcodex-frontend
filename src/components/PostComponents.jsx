@@ -11,6 +11,11 @@ import { Tag } from "./posts/PostDetails";
 export function PostsLink() {
   const { t } = useTranslation();
   const { state } = useLocation();
+  if (state?.staffSearch !== undefined) return (
+    <Link to={"/staff" + state.staffSearch} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-highlight">
+      <ArrowLeft className="size-4" />{t("staff.title")}
+    </Link>
+  );
   const designer = state?.designer;
   const dashboard = state?.dashboardSearch !== undefined;
   const pathname = dashboard ? "/dashboard" : designer ? `/u/${encodeURIComponent(designer)}` : "/posts";

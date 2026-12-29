@@ -181,6 +181,8 @@ export function useCreatePostTranslation() {
   return useMutation({
     mutationFn: createPostTranslation,
     onSuccess: (_, { postId }) => {
+      queryClient.invalidateQueries({ queryKey: ["forums"] });
+      queryClient.invalidateQueries({ queryKey: ["staff", "posts"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       queryClient.invalidateQueries({ queryKey: ["post", postId] });
       queryClient.invalidateQueries({ queryKey: ["postEditor", postId] });
@@ -214,7 +216,7 @@ export function useUpdatePost(id) {
     },
     onSuccess: saved => {
       queryClient.setQueryData(["postEditor", id, user], saved);
-      for (const queryKey of [["posts"], ["dashboard"], ["post", id], ["downloads", id]]) {
+      for (const queryKey of [["posts"], ["dashboard"], ["forums"], ["staff", "posts"], ["post", id], ["downloads", id]]) {
         queryClient.invalidateQueries({ queryKey });
       }
     },

@@ -15,9 +15,10 @@ import { UserAvatar } from "./UserAvatar";
 
 function Account() {
   const { t } = useTranslation();
-  const { user, profile, logout } = useAuthStore();
+  const { user, profile, logout, banned } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
+  if (banned) return <Button variant="outline" onClick={logout}>{t("gen.log_out")}</Button>;
   if (!user) return (
     <Button asChild className="max-[360px]:has-[>svg]:px-2 sm:has-[>svg]:px-4">
       <Link to="/login" state={{ returnTo: createPath(location) }}><LogIn className="max-[420px]:block hidden sm:block" /><span className="max-[420px]:sr-only">{t("gen.log_in")}</span></Link>
@@ -34,6 +35,9 @@ function Account() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={10}>
           <DropdownMenuItem asChild><Link to="/dashboard">{t("gen.dashboard")}</Link></DropdownMenuItem>
+          {(profile?.access?.posts || profile?.access?.forums) && (
+            <DropdownMenuItem asChild><Link to="/staff">{t("staff.title")}</Link></DropdownMenuItem>
+          )}
           <DropdownMenuItem asChild><Link to="/profilesettings">{t("gen.settings")}</Link></DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={async () => { await logout(); navigate("/"); }}>{t("gen.log_out")}</DropdownMenuItem>

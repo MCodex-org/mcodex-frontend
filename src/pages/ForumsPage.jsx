@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowUpRight, MessagesSquare, Plus, SearchX, TriangleAlert, X } from "lucide-react";
+import { useAuthStore } from "@/stores/authStore";
 import { useForumLabels, useForumThreads } from "@/hooks/useForums";
 import { forumFilters, forumParams } from "@/lib/forums";
 import { ForumFilters, StatusFilter } from "@/components/forums/ForumFilters";
@@ -17,6 +18,8 @@ export default function ForumsPage() {
   const [params, setParams] = useSearchParams();
   const filters = forumFilters(params, postId);
   const { data, isPending, isPlaceholderData, isError, refetch } = useForumThreads(filters);
+  const { user, profile } = useAuthStore();
+  const restricted = data?.farm && data.farm.approval_status !== 1 && data.farm.owner_id !== user;
   const labels = useForumLabels();
   const selected = labels.data?.find(label => String(label.id) === filters.label);
   const filtered = !!(filters.search || filters.kind || filters.label || filters.status);
@@ -52,9 +55,9 @@ export default function ForumsPage() {
               <Link to={"/forums" + backSearch} className="inline-flex items-center gap-2 text-foreground/80 hover:text-highlight">
                 <ArrowLeft className="size-4" />{t("forum.heading")}
               </Link>
-              <Link to={`/posts/${postId}`} className="inline-flex items-center gap-1.5 text-highlight hover:underline">
+              {(!restricted || profile?.access?.posts) && <Link to={`/posts/${postId}`} className="inline-flex items-center gap-1.5 text-highlight hover:underline">
                 {t("forum.viewFarm")}<ArrowUpRight className="size-4" />
-              </Link>
+              </Link>}
             </div>
           )}
           <h1 className={postId ? "max-w-3xl text-2xl font-bold tracking-tight wrap-anywhere sm:text-4xl" :
@@ -74,7 +77,7 @@ export default function ForumsPage() {
               {filtered && <Button variant="outline" className="h-10 gap-1 has-[>svg]:px-2 max-[380px]:text-xs sm:hidden" onClick={clear}>
                 <X />{t("filter.clear_all")}
               </Button>}
-              {newQuestion}
+              {!restricted && newQuestion}
             </div>
           </div>
           {labels.isError && (

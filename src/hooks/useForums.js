@@ -94,6 +94,7 @@ export const useForumActions = (id) => {
       return request((id ? "/" + id : "") + suffix, { method, data });
     },
     onSuccess: (_, { method, suffix }) => {
+      client.invalidateQueries({ queryKey: ["staff", "forums"] });
       client.invalidateQueries({ queryKey: ["forums", "list"] });
       if (!id) return;
       const queryKey = ["forums", "thread", id];

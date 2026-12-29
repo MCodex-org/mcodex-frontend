@@ -30,6 +30,12 @@ router.subscribe(({ location }) => {
 });
 
 axios.defaults.withCredentials = true;
+axios.interceptors.response.use(undefined, error => {
+  if (error.response?.data?.code === "ACCOUNT_BANNED") {
+    useAuthStore.setState({ banned: true, profile: null });
+  }
+  return Promise.reject(error);
+});
 const root = createRoot(document.getElementById("root"));
 root.render(<Loading className="min-h-dvh bg-background" />);
 await Promise.all([

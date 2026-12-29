@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, Languages, Plus, RotateCcw } from "lucide-react";
 import toast from "react-hot-toast";
+import { useAuthStore } from "@/stores/authStore";
 import { useUpdatePost } from "@/hooks/usePosts";
 import { editDraft, editErrors, editFormData, postChanges, preferredLanguage } from "@/lib/editPost";
 import { Button } from "./ui/button";
@@ -13,7 +14,7 @@ import PostLayout from "./compose/PostLayout";
 
 const names = { en: "English", zh: "简体中文", tr: "Türkçe", lt: "Lietuvių", ru: "Русский", es: "Español" };
 
-function LanguagesBar({ id, translations, edits = [], active, select, invalid }) {
+function LanguagesBar({ id, dashboard, translations, edits = [], active, select, invalid }) {
   const { t } = useTranslation();
   return (
     <div className="space-y-3">
@@ -29,7 +30,7 @@ function LanguagesBar({ id, translations, edits = [], active, select, invalid })
           </Button>
         ))}
         <Button asChild size="sm" variant="outline" className="sm:ml-auto">
-          <Link to={`/addtranslation/${id}`}><Plus />{t("dashboard.add_new_translation")}</Link>
+          <Link to={`/addtranslation/${id}`} state={dashboard.startsWith("/staff") ? { staffSearch: dashboard.slice(6) } : undefined}><Plus />{t("dashboard.add_new_translation")}</Link>
         </Button>
       </div>
       {active && <p className="text-xs leading-relaxed text-muted-foreground">{t("compose.scope")}</p>}
@@ -39,6 +40,7 @@ function LanguagesBar({ id, translations, edits = [], active, select, invalid })
 
 export default function EditPost({ post, requested, dashboard, files }) {
   const { t, i18n } = useTranslation();
+  const moderator = useAuthStore(state => state.profile?.access?.posts);
   const [original, setOriginal] = useState(() => editDraft(post));
   const [shared, setShared] = useState(original.shared);
   const [translations, setTranslations] = useState(original.translations);
@@ -101,11 +103,12 @@ export default function EditPost({ post, requested, dashboard, files }) {
     });
   }
 
-  const languageTabs = <LanguagesBar id={post.id} translations={translations} edits={changes.translations}
+  const languageTabs = <LanguagesBar dashboard={dashboard} id={post.id} translations={translations} edits={changes.translations}
     active={active} select={setActive} invalid={invalid.languages} />;
   const fields = { draft, change, errors: { ...invalid.errors, ...invalid.languages[active] } };
   const footer = (
     <div className={`mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background py-4 ${dirty ? "sticky bottom-0 z-20" : ""}`}>
+      {!moderator && post.approval_status !== 0 && <p className="w-full text-sm text-muted-foreground">{t("staff.resubmit")}</p>}
       {error && <p role="alert" className="w-full text-sm text-destructive">
         {conflict ? t("compose.conflict") : error.response?.data?.message || t("edit_post.error_message")}
       </p>}

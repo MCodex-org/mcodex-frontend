@@ -1,20 +1,23 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowUpRight, Boxes, CheckCheck, CircleCheck, CircleDot, Copy, Lock, Pin } from "lucide-react";
+import { useAuthStore } from "@/stores/authStore";
 import { Tag } from "../posts/PostDetails";
 
 export function ThreadHeader({ thread, forumPath, forumState, fromFarm }) {
   const { t } = useTranslation();
   const { state } = useLocation();
+  const { user, profile } = useAuthStore();
+  const canViewFarm = thread.farm_status === 1 || user === thread.farm_owner_id || profile?.access?.posts;
   const labelPath = thread.post_id ? `/posts/${thread.post_id}/forum` : "/forums";
   return (
     <div className="posts-hero forum-hero">
       <div className="page-width max-w-4xl space-y-4 pt-6 pb-6 sm:space-y-5 sm:pt-8 sm:pb-7">
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-foreground/75">
           <Link to={forumPath} state={forumState} className="flex shrink-0 items-center gap-2 hover:text-highlight">
-            <ArrowLeft className="size-4" />{t(fromFarm ? "browser.farmForum" : "thread.community")}
+            <ArrowLeft className="size-4" />{t(state?.staffSearch !== undefined ? "staff.title" : fromFarm ? "browser.farmForum" : "thread.community")}
           </Link>
-          {thread.post_id && (
+          {thread.post_id && canViewFarm && (
             <Link to={`/posts/${thread.post_id}`} title={thread.farm_title} aria-label={t("forum.viewFarm")}
               className="flex min-w-0 items-center gap-1.5 hover:text-highlight sm:border-l sm:border-foreground/25 sm:pl-4">
               <Boxes className="size-4 shrink-0" /><span className="truncate">{thread.farm_title || t("forum.viewFarm")}</span>
