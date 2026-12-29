@@ -1,12 +1,19 @@
 {
+  "functions": {
+    "api/page.js": { "includeFiles": "dist/index.html" }
+  },
   "rewrites": [
     {
       "source": "/.well-known/(.*)",
       "destination": "/.well-known/$1"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "https://api.mcodex.org/sitemap.xml"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/api/page?route=$1"
     }
   ],
   "headers": [

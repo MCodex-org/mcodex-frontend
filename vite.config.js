@@ -1,7 +1,18 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { pageMetadata, renderPage } from "./src/lib/seo.js";
+
+// Use the same HTML head for local deep links and Vercel's production handler.
+const seo = {
+  name: "mcodex-seo",
+  async transformIndexHtml(html, context) {
+    const path = new URL(context.originalUrl || "/", "http://localhost").pathname;
+    const env = context.server?.config.env;
+    return renderPage(html, await pageMetadata(path, { api: env?.VITE_SERVER_URL, cdn: env?.VITE_CDN_URL }));
+  },
+};
 
 // Local development only. Forward public Extra reads without any browser cookies or auth headers.
 const extraApi = {
@@ -29,7 +40,15 @@ const extraApi = {
   },
 };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  server: {
+    proxy: {
+      "/sitemap.xml": {
+        target: loadEnv(mode, ".").VITE_SERVER_URL || "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
+  },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
     rollupOptions: {
@@ -43,8 +62,9 @@ export default defineConfig({
     },
   },
   plugins: [
+    seo,
     extraApi,
     react(),
     tailwindcss()
   ],
-});
+}));
