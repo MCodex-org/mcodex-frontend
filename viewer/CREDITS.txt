@@ -1,0 +1,35 @@
+MCodex schematic viewer
+Copyright 2026 MCodex contributors. Licensed under AGPL-3.0-only.
+This software comes without warranty. You may redistribute and modify it under the license below.
+
+Based on TMC Catalogue's renderer
+https://github.com/tmc-catalogue/renderer/tree/a5446cd06cbf043a4dc8c2efad3a4ac19cd5fded
+Modified by MCodex on 2026-12-30. Changes include a custom interface,
+on-demand vanilla resources, an optional diagram pack and a standalone build.
+TMCC credits Shulkr (https://www.shulkr.com/) for design inspiration and shader code.
+Redstone Tweaks is excluded. Vanilla assets are separate from the viewer source code.
+
+Original schematic-renderer by Schem-at
+https://github.com/Schem-at/schematic-renderer
+
+MIT License
+
+Copyright (c) 2024-2026 Schem-at
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

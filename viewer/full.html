@@ -1,0 +1,104 @@
+<svg width="0" height="0" class="symbols" aria-hidden="true">
+  <defs>
+    <path id="i-layers" d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+    <path id="i-box" d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>
+    <path id="i-aim" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 1v5m0 12v5M1 12h5m12 0h5"/>
+    <path id="i-shot" d="M3 6h4l2-3h6l2 3h4q1 0 1 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Zm13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/>
+    <path id="i-plane" d="M21 3q-2-2-5 2l-3 4-9-2-2 2 8 4-4 5-3-1-1 1 4 2 2 3 1-1-1-3 5-4 4 7 2-2-2-9 3-4q3-3 1-4Z"/>
+    <path id="i-panel" d="M3 3h18v18H3zM14 3v18m3-11 2 2-2 2"/>
+    <path id="i-top" d="M3 4h18v16H3zM3 9h18"/>
+    <path id="i-grid" d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18m6-18v18"/>
+    <path id="i-download" d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/>
+    <path id="i-upload" d="M12 16V3M7 8l5-5 5 5M3 15v5h18v-5"/>
+    <path id="i-close" d="M5 5l14 14M5 19 19 5"/>
+    <path id="i-up" d="m6 15 6-6 6 6"/>
+    <path id="i-expand" d="M14 3h7v7m0-7-7 7M3 14v7h7m-7 0 7-7"/>
+    <path id="i-shrink" d="M21 10h-7V3m0 7 7-7M10 21v-7H3m7 0-7 7"/>
+  </defs>
+</svg>
+<div id="advanced" hidden>
+  <div class="top-actions">
+    <button id="restore-left" data-icon="panel" data-title="materials" aria-controls="materials"></button>
+    <button id="navigation" data-icon="top" data-title="navigation" aria-pressed="false"></button>
+    <button id="unload" data-icon="close" data-title="unload"></button>
+    <button id="restore-right" data-icon="panel" data-title="details" aria-controls="details"></button>
+  </div>
+  <div id="camera" role="group" data-title="camera">
+    <button data-mode="orbit" aria-pressed="true">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(20 12 12)"/><ellipse cx="12" cy="12" rx="4" ry="10" transform="rotate(-20 12 12)"/></svg>
+      <span data-label="orbit"></span>
+    </button>
+    <button data-mode="plan" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>
+      <span data-label="plan"></span>
+    </button>
+    <button data-mode="explore" aria-pressed="false" data-icon="plane"><span data-label="explore"></span></button>
+    <i></i>
+    <button id="slice" aria-expanded="false" aria-controls="layers" data-icon="layers"><span data-label="layers"></span></button>
+  </div>
+  <div id="layers" hidden>
+    <button id="up" data-icon="up" data-title="up"></button>
+    <input id="height" type="range" aria-orientation="vertical" data-title="layers">
+    <button id="down" data-icon="up" data-title="down"></button>
+    <output id="y" for="height"></output>
+    <label data-title="single"><input type="checkbox" id="single" data-title="single"></label>
+  </div>
+  <button id="expand" data-icon="expand" data-title="expand" aria-pressed="false"></button>
+  <div id="flight" hidden>
+    <div id="stick" data-title="move"><i></i></div>
+    <div><button id="rise" data-icon="up" data-title="rise"></button><button id="descend" data-icon="up" data-title="descend"></button></div>
+  </div>
+  <div id="paused" hidden>
+    <button id="resume" data-label="resume"></button><button id="back" data-label="orbit"></button>
+  </div>
+  <output id="picked" hidden></output>
+</div>
+<aside id="details" hidden>
+  <div class="scroll">
+    <section id="inspection">
+      <h2 data-icon="aim"><span data-label="state"></span><button id="hide-right" data-title="close" data-icon="panel"></button></h2>
+      <p id="inspect-hint" data-label="inspect"></p>
+      <dl id="properties"></dl>
+      <pre id="nbt" hidden></pre>
+    </section>
+    <section id="info">
+      <h2 data-icon="box"><span data-label="schematic"></span></h2>
+      <dl id="metadata"></dl>
+      <p data-label="convert"></p>
+      <div id="formats">
+        <button data-format="litematic" data-icon="download">.litematic</button>
+        <button data-format="schem" data-icon="download">.schem</button>
+        <button data-format="mcstructure" data-icon="download">.mcstructure</button>
+      </div>
+    </section>
+    <section id="settings">
+      <h2 data-icon="shot"><span data-label="config"></span></h2>
+      <button id="shot" data-icon="shot"><span data-label="shot"></span></button>
+      <label data-icon="grid"><span data-label="grid"></span><input type="checkbox" id="grid" checked></label>
+      <label data-icon="shot"><span data-label="transparent"></span><input type="checkbox" id="transparent"></label>
+      <label data-icon="aim"><span data-label="lock"></span><input type="checkbox" id="lock"></label>
+      <label data-icon="aim" for="sensitivity"><span data-label="sensitivity"></span><output for="sensitivity" id="sensitivity-value"></output></label>
+      <input type="range" min="0.1" max="3" step="0.1" id="sensitivity" value="1">
+      <label data-icon="plane" for="speed"><span data-label="speed"></span><output for="speed" id="speed-value"></output></label>
+      <input type="range" min="4" max="80" step="1" id="speed" value="22">
+    </section>
+  </div>
+  <button id="credits" data-label="credits"></button>
+</aside>
+<button id="upload" data-icon="upload"><span data-label="upload"></span><small data-label="drop"></small></button>
+<form id="load-url" hidden>
+  <button type="button" id="choose" data-icon="upload"><span data-label="open"></span></button>
+  <div><input type="url" required id="url" autocomplete="off"><button data-label="load"></button></div>
+</form>
+<nav id="tabs" hidden>
+  <button data-panel="materials" data-icon="layers"><span data-label="materials"></span></button>
+  <button data-panel="inspection" data-icon="aim"><span data-label="block"></span></button>
+  <button data-panel="info" data-icon="box"><span data-label="schematic"></span></button>
+  <button data-panel="settings" data-icon="shot"><span data-label="capture"></span></button>
+</nav>
+<button id="shade" hidden data-title="close"></button>
+<dialog id="about">
+  <h2><span data-label="credits"></span><button id="done" data-icon="close" data-title="close"></button></h2>
+  <p>MCodex · <a href="https://github.com/tmc-catalogue/renderer" target="_blank" rel="noopener noreferrer">TMCC Renderer</a> · AGPL-3.0-only</p>
+</dialog>
+<output id="notice" hidden role="status"></output>

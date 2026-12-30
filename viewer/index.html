@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>MCodex · Schematic viewer</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header hidden>
+    <strong>MCodex</strong>
+    <span id="name"></span>
+    <button id="open" data-label="open"></button>
+    <input type="file" id="file" accept=".litematic,.schem,.schematic,.nbt,.mcstructure" hidden>
+  </header>
+  <main>
+    <section id="viewport">
+      <div id="scene"></div>
+      <div id="tools" hidden>
+        <span id="size"></span>
+        <button id="reset">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6l-3 3m0-6v6h6"/></svg>
+          <span data-label="reset"></span>
+        </button>
+        <button id="toggle" aria-controls="materials" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM14 5v14"/></svg>
+          <span data-label="materials"></span>
+        </button>
+      </div>
+      <div id="status" role="status">
+        <div class="spinner"></div>
+        <span id="message"></span>
+        <div id="actions" hidden>
+          <button id="retry" data-label="retry"></button>
+          <a id="download" data-label="download" download rel="noopener noreferrer" target="_blank" hidden></a>
+        </div>
+      </div>
+    </section>
+    <aside id="materials" hidden>
+      <h2><span data-label="materials"></span> <small id="count"></small>
+        <button id="hide" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </h2>
+      <input id="search" type="search" autocomplete="off">
+      <ul id="list"></ul>
+    </aside>
+  </main>
+  <footer>
+    <span id="hint"></span>
+    <span class="links">TMCC Renderer <a href="/viewer/source.zip" download data-label="source"></a>
+      <a href="/viewer/licenses.txt" target="_blank" rel="noopener" data-label="licenses"></a></span>
+    <small>Unofficial Minecraft viewer. Not approved by or associated with Mojang or Microsoft.</small>
+  </footer>
+</body>
+</html>

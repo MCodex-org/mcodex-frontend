@@ -74,3 +74,8 @@
   min-height: 9rem;
   box-shadow: none;
 }
+
+/* Avoid compositing a blurred page behind a live WebGL canvas, including nested download dialogs. */
+body:has([data-schematic-preview]) [data-slot="dialog-overlay"] {
+  backdrop-filter: none;
+}

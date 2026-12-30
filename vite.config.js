@@ -41,6 +41,7 @@ const extraApi = {
 };
 
 export default defineConfig(({ mode }) => ({
+  optimizeDeps: { entries: ["index.html"] },
   server: {
     proxy: {
       "/sitemap.xml": {
