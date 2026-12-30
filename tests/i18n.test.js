@@ -5,6 +5,10 @@ import { policies } from "../src/i18n/policies.js";
 
 const placeholders = text => (text.match(/{{[^}]+}}/g) ?? []).sort();
 
+test("language menu lists all six languages in display order", () => {
+  assert.deepEqual(Object.keys(languages), ["en", "zh", "ru", "es", "tr", "lt"]);
+});
+
 for (const lang of Object.keys(languages)) {
   test(`${lang} provides every interface label with matching placeholders`, () => {
     const translations = resources[lang].translation;

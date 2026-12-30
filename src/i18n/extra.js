@@ -9,6 +9,16 @@ export const extra = {
     sources: "本页来源",
     emptyPage: "本页没有匹配的帖子。请尝试其他页面或来源。",
   },
+  ru: {
+    intro: "На этой странице собраны публикации с сайтов <minemev>minemev.com</minemev>, <redenmc>redenmc.com</redenmc> и <choculaterie>choculaterie.com</choculaterie>.",
+    sources: "Источники на этой странице",
+    emptyPage: "На этой странице нет подходящих публикаций. Выберите другую страницу или источник.",
+  },
+  es: {
+    intro: "Esta página muestra publicaciones de <minemev>minemev.com</minemev>, <redenmc>redenmc.com</redenmc> y <choculaterie>choculaterie.com</choculaterie>.",
+    sources: "Fuentes de esta página",
+    emptyPage: "No hay publicaciones que coincidan en esta página. Prueba con otra página o fuente.",
+  },
   tr: {
     intro: "Bu sayfada <minemev>minemev.com</minemev>, <redenmc>redenmc.com</redenmc> ve <choculaterie>choculaterie.com</choculaterie> sitelerinden gönderiler gösterilir.",
     sources: "Bu sayfadaki kaynaklar",

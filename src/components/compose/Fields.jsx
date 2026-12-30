@@ -1,14 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { FileText, Languages } from "lucide-react";
+import { languages } from "@/i18n/resources";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { ChoiceMenu } from "../ui/choice-menu";
 import { RichTextEditor } from "./Editor";
 
-const languages = [
-  { value: "en", label: "English" }, { value: "zh", label: "简体中文" },
-  { value: "tr", label: "Türkçe" }, { value: "lt", label: "Lietuvių" },
-];
+const languageOptions = Object.entries(languages).map(([value, label]) => ({ value, label }));
 
 export function Panel({ children, title, icon, action, required }) {
   return (
@@ -45,7 +43,7 @@ export function TranslationFields({ draft, setDraft, change, errors, pending, la
   return (
     <Panel title={t("browser.details")} icon={<FileText />} action={
       !languageTabs && <Field name="lang" error={errors.lang}>
-        <ChoiceMenu label={t("create_post.select_language")} options={languages} icon={<Languages />}
+        <ChoiceMenu label={t("create_post.select_language")} options={languageOptions} icon={<Languages />}
           placeholder={t("create_post.select_language")} value={draft.lang} onChange={value => change("lang", value)} />
       </Field>
     }>

@@ -17,6 +17,24 @@ export const site = {
     missing: "找不到页面", missingThread: "找不到讨论",
     missingHint: "此链接可能已失效，或页面已移至其他位置。试试搜索作品或浏览社区。",
   },
+  ru: {
+    loadFailed: "Не удалось загрузить часть страницы.", reload: "Обновить страницу",
+    terms: "Условия использования", privacy: "Политика конфиденциальности", cookies: "Политика использования файлов cookie",
+    policies: "Правила сайта", updated: "Последнее обновление — {{date}}", contact: "Связаться с MCodex",
+    disclaimer: "MCodex — неофициальный сайт о Minecraft. Он не связан с Mojang или Microsoft и не получил их одобрения.",
+    jump: "Перейти на страницу", reden: "Скачать на RedenMC",
+    missing: "Страница не найдена", missingThread: "Обсуждение не найдено",
+    missingHint: "Возможно, ссылка устарела или страница перемещена. Попробуйте найти постройку через поиск или загляните на форумы.",
+  },
+  es: {
+    loadFailed: "No se pudo cargar parte de esta página.", reload: "Volver a cargar la página",
+    terms: "Términos y condiciones", privacy: "Política de privacidad", cookies: "Política de cookies",
+    policies: "Políticas del sitio", updated: "Última actualización el {{date}}", contact: "Contactar con MCodex",
+    disclaimer: "MCodex es un sitio no oficial de Minecraft. No está afiliado a Mojang ni a Microsoft y no cuenta con su aprobación.",
+    jump: "Ir a la página", reden: "Descargar en RedenMC",
+    missing: "Página no encontrada", missingThread: "Discusión no encontrada",
+    missingHint: "Puede que el enlace esté desactualizado o que la página se haya movido. Prueba a buscar una construcción o a explorar la comunidad.",
+  },
   tr: {
     loadFailed: "Sayfanın bir bölümü yüklenemedi.", reload: "Sayfayı yenile",
     terms: "Kullanım Koşulları", privacy: "Gizlilik Politikası", cookies: "Çerez Politikası",
@@ -45,6 +63,14 @@ export const footer = {
   zh: {
     copyright: "版权",
     all_rights_reserved: "版权所有",
+  },
+  ru: {
+    copyright: "Авторские права",
+    all_rights_reserved: "Все права защищены",
+  },
+  es: {
+    copyright: "Derechos de autor",
+    all_rights_reserved: "Todos los derechos reservados",
   },
   tr: {
     copyright: "Copyright",

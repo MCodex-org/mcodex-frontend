@@ -3,7 +3,7 @@
 This standalone browser app is licensed under AGPL-3.0-only. Its entry point is
 `/viewer/index.html`. It can open a local file without connecting to MCodex's API.
 The host can also supply URL-encoded fragment parameters `url` (HTTPS), `name`,
-`theme` (light or dark), `lang` (en, zh, tr, lt) and `preview=1` for compact mode.
+`theme` (light or dark), `lang` (en, zh, ru, es, tr, lt) and `preview=1` for compact mode.
 The file host must allow the browser to read the file via CORS. No server proxy is used.
 Remote requests omit cookies, time out after 30 seconds and accept up to 32 MiB.
 In the full viewer, open or drop a local file, or paste an HTTPS link.

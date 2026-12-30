@@ -12,7 +12,14 @@ import { footer, site } from "./site.js";
 import { staff } from "./staff.js";
 import { thread } from "./thread.js";
 
-export const languages = { en: "English", zh: "简体中文", tr: "Türkçe", lt: "Lietuvių" };
+export const languages = {
+  en: "English",
+  zh: "简体中文",
+  ru: "Русский",
+  es: "Español",
+  tr: "Türkçe",
+  lt: "Lietuvių",
+};
 
 const sections = {
   auth, browser, compose, dashboard, extra, filter, footer, forum, gen, home, post, profile, site, staff, thread,

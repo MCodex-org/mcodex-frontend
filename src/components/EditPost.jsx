@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, Languages, Plus, RotateCcw } from "lucide-react";
 import toast from "react-hot-toast";
+import { languages } from "@/i18n/resources";
 import { useAuthStore } from "@/stores/authStore";
 import { useUpdatePost } from "@/hooks/usePosts";
 import { editDraft, editErrors, editFormData, postChanges, preferredLanguage } from "@/lib/editPost";
@@ -11,8 +12,6 @@ import { Spinner } from "./ui/spinner";
 import { UnsavedChanges } from "./UnsavedChanges";
 import { Panel, TranslationFields } from "./compose/Fields";
 import PostLayout from "./compose/PostLayout";
-
-const names = { en: "English", zh: "简体中文", tr: "Türkçe", lt: "Lietuvių", ru: "Русский", es: "Español" };
 
 function LanguagesBar({ id, dashboard, translations, edits = [], active, select, invalid }) {
   const { t } = useTranslation();
@@ -25,7 +24,7 @@ function LanguagesBar({ id, dashboard, translations, edits = [], active, select,
             aria-pressed={active === lang} aria-invalid={!!invalid[lang]}
             className="border border-transparent text-muted-foreground aria-pressed:border-primary/30 aria-pressed:bg-primary/10 aria-pressed:text-highlight"
             onClick={() => select(lang)}>
-            {names[lang] ?? lang}
+            {languages[lang] ?? lang}
             {edits.some(item => item.lang === lang) && <span className="size-1.5 rounded-full bg-primary" title={t("compose.unsaved")} />}
           </Button>
         ))}
