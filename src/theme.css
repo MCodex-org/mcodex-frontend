@@ -62,6 +62,14 @@ body {
   }
 }
 
+.back-to-top {
+  bottom: calc(0.625rem + env(safe-area-inset-bottom));
+}
+
+main:has([data-sticky-actions]) .back-to-top {
+  bottom: calc(10rem + env(safe-area-inset-bottom));
+}
+
 .posts-hero {
   --cover: url("./assets/cover-dark.webp");
   background:

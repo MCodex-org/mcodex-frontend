@@ -13,7 +13,7 @@ export default function PolicyPage({ policy }) {
   const Icon = icons[policy];
   const title = t("site." + policy);
   return (
-    <div className="mc-ui page-width grid max-w-5xl items-start gap-8 py-8 sm:py-14 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
+    <div className="mc-ui page-width grid max-w-5xl items-start gap-8 pt-8 pb-16 sm:pt-14 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
       <title>{title + " · MCodex"}</title>
       <aside className="text-sm lg:sticky lg:top-24">
         <h2 className="mb-3 hidden px-3 font-semibold lg:block">{t("site.policies")}</h2>

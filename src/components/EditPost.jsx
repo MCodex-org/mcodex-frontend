@@ -106,7 +106,7 @@ export default function EditPost({ post, requested, dashboard, files }) {
     active={active} select={setActive} invalid={invalid.languages} />;
   const fields = { draft, change, errors: { ...invalid.errors, ...invalid.languages[active] } };
   const footer = (
-    <div className={`mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background py-4 ${dirty ? "sticky bottom-0 z-20" : ""}`}>
+    <div data-sticky-actions={dirty || undefined} className={`mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background py-4 ${dirty ? "sticky bottom-0 z-20" : ""}`}>
       {!moderator && post.approval_status !== 0 && <p className="w-full text-sm text-muted-foreground">{t("staff.resubmit")}</p>}
       {error && <p role="alert" className="w-full text-sm text-destructive">
         {conflict ? t("compose.conflict") : error.response?.data?.message || t("edit_post.error_message")}

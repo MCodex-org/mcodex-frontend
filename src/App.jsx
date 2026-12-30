@@ -1,16 +1,18 @@
-import { Suspense } from "react";
+import { Suspense, useRef } from "react";
 import { Loading } from "./components/ui/loading";
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import NavBar from "./components/NavBar";
+import BackToTop from "./components/BackToTop";
 import Footer from "./components/Footer";
 
 const App = () => {
-  
+  const mainRef = useRef(null);
+
   return (
     <div>
       <NavBar />
-      <main className="pt-16 min-h-screen">
+      <main ref={mainRef} tabIndex={-1} className="pt-16 min-h-screen outline-none">
         <Suspense fallback={<Loading className="min-h-[calc(100dvh-4rem)]" />}>
           <Outlet />
         </Suspense>
@@ -23,6 +25,7 @@ const App = () => {
           },
         }} />
         <ScrollRestoration getKey={({ pathname, key }) => pathname === "/forums/new" ? key : pathname} />
+        <BackToTop mainRef={mainRef} />
       </main>
       <Footer />
     </div>
