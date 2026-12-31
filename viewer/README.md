@@ -13,6 +13,15 @@ block and entity inspection, file conversion and PNG screenshots. On narrow
 screens, the bottom tabs open the materials, inspection, schematic and capture
 panels. Credits links to the source archive and license notices.
 
+## Post thumbnails
+
+Create Post loads `/viewer/generate.html` only when the picker opens. The parent
+passes local files and a MessagePort to a same-origin iframe. One renderer
+processes the files in order and returns four transparent 1280 × 720 PNGs per
+schematic. Closing the picker releases the renderer. The draft caches finished
+angles in memory for each uploaded file. Reopening the picker only renders
+missing angles. Selected files join the normal upload when the post is submitted.
+
 ## Rebuild
 
 From the directory containing package-lock.json, use Node 22.12 or later and

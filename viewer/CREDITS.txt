@@ -4,7 +4,8 @@ This software comes without warranty. You may redistribute and modify it under t
 
 Based on TMC Catalogue's renderer
 https://github.com/tmc-catalogue/renderer/tree/a5446cd06cbf043a4dc8c2efad3a4ac19cd5fded
-Modified by MCodex on 2026-12-30. Changes include a custom interface,
+Modified by MCodex through 2026-12-31. Changes include a custom interface,
+transparent thumbnail generation,
 on-demand vanilla resources, an optional diagram pack and a standalone build.
 TMCC credits Shulkr (https://www.shulkr.com/) for design inspiration and shader code.
 Redstone Tweaks is excluded. Vanilla assets are separate from the viewer source code.

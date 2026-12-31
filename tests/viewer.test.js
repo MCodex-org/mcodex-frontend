@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import JSZip from "jszip";
+import { PerspectiveCamera, Vector3 } from "three";
+import { angles, capturePng, fitSilhouette, frame, width, height } from "../viewer/capture.js";
 import { schematicUrl, fetchSchematic } from "../viewer/files.js";
 import { labels } from "../viewer/labels.js";
 import { languages } from "../src/i18n/resources.js";
@@ -80,4 +82,54 @@ test("diagram pack references local models and textures including chest variants
   for (const part of ["normal", "normal_left", "normal_right"]) {
     assert.ok(zip.file(base + "textures/entity/chest/" + part + ".png"));
   }
+});
+
+test("each thumbnail angle frames every corner of tall, wide and small builds", () => {
+  assert.equal(angles.length, 4);
+  const camera = new PerspectiveCamera(50, width / height, 0.01, 5000);
+  const target = new Vector3(15, 9, -73);
+  const controls = new Map([["orbit", { target, update: () => camera.updateMatrixWorld() }]]);
+  const manager = { activeCamera: { camera }, activeControlKey: "orbit", controls };
+  for (const size of [[120, 4, 3], [3, 120, 3], [8, 3, 120], [1, 1, 1]]) {
+    const positions = new Set();
+    for (const angle of angles) {
+      frame(manager, size, angle);
+      positions.add(camera.position.toArray().join());
+      for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) {
+        const point = new Vector3(x * size[0], y * size[1], z * size[2]).add(target).project(camera);
+        assert.ok(Math.abs(point.x) < 0.9 && Math.abs(point.y) < 0.9 && Math.abs(point.z) < 1);
+      }
+    }
+    assert.equal(positions.size, 4);
+  }
+});
+
+test("thumbnail zoom centers off-axis silhouettes and leaves padding on the limiting axis", () => {
+  const camera = new PerspectiveCamera();
+  const pixels = new Uint8Array(160 * 90 * 4);
+  fitSilhouette(camera, pixels, 160, 90);
+  assert.equal(camera.view, null);
+  for (const [w, h] of [[80, 15], [20, 45]]) {
+    pixels.fill(0);
+    pixels[(10 * 160 + 20) * 4 + 3] = 255;
+    pixels[((10 + h - 1) * 160 + 20 + w - 1) * 4 + 3] = 32;
+    fitSilhouette(camera, pixels, 160, 90);
+    const view = camera.view;
+    assert.equal(view.offsetX + view.width / 2, 20 + w / 2);
+    assert.equal(view.offsetY + view.height / 2, 80 - h / 2);
+    assert.ok(Math.abs(Math.max(w / view.width, h / view.height) - 0.9) < 1e-6);
+  }
+});
+
+test("transparent captures remove the solid background and restore it even on failure", async () => {
+  const scene = { background: "solid" };
+  const viewer = {
+    raw: { sceneManager: { scene } },
+    screenshot: () => scene.background,
+  };
+  assert.equal(await capturePng(viewer, { transparent: true }), null);
+  assert.equal(await capturePng(viewer, { transparent: false }), "solid");
+  viewer.screenshot = () => Promise.reject(new Error("Capture failed"));
+  await assert.rejects(capturePng(viewer, { transparent: true }), /Capture failed/);
+  assert.equal(scene.background, "solid");
 });

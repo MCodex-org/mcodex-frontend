@@ -1,24 +1,11 @@
-import { mediaUrl } from "@/lib/media";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Box, Download, Earth, ImagePlus, Images, Plus, X } from "lucide-react";
 import { uploadError, uploadRules } from "@/lib/createPost";
 import { Button } from "../ui/button";
 import { Field, Panel } from "./Fields";
-
-export function DraftImage({ file, className, decorative = false }) {
-  const image = useRef(null);
-  useEffect(() => {
-    if (file.stored) {
-      image.current.src = mediaUrl(file.stored);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    image.current.src = url;
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  return <img ref={image} alt={decorative ? "" : file.name} className={className} />;
-}
+import { DraftImage } from "./DraftImage";
+import { SchematicImages } from "./SchematicImages";
 
 function FileList({ files, change, images }) {
   const { t } = useTranslation();
@@ -42,12 +29,12 @@ function FileList({ files, change, images }) {
         </Button>
       ))}
       <Button type="button" size="icon-sm" variant="ghost" aria-label={t("compose.remove") + " " + file.name}
-        className="text-muted-foreground hover:text-destructive" onClick={() => change(files.filter(f => f !== file))}><X /></Button>
+        className="text-muted-foreground hover:text-destructive" onClick={() => change(files.filter((_, index) => index !== i))}><X /></Button>
     </div>
   ));
 }
 
-function Upload({ kind, files, change, error, icon, label }) {
+function Upload({ kind, files, change, error, icon, label, schematics }) {
   const { t } = useTranslation();
   const input = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -56,7 +43,9 @@ function Upload({ kind, files, change, error, icon, label }) {
   const images = kind === "images";
   const emptyCover = images && !files.length;
   function add(items) {
-    const next = [...files, ...items];
+    update([...files, ...items]);
+  }
+  function update(next) {
     const problem = uploadError(kind, next);
     setIssue(problem);
     if (!problem) change(kind, next);
@@ -78,6 +67,7 @@ function Upload({ kind, files, change, error, icon, label }) {
           <span className={`text-xs font-normal ${emptyCover ? "text-white/80" : "text-muted-foreground"}`}>{t("compose.drop")}</span>
         </button>
       )}
+      {schematics && <SchematicImages schematics={schematics} draftImages={files} limit={limit} onApply={update} />}
       {!!files.length && <div className="max-h-64 space-y-2 overflow-y-auto">
         <FileList files={files} images={images} change={next => { setIssue(null); change(kind, next); }} />
       </div>}
@@ -86,11 +76,11 @@ function Upload({ kind, files, change, error, icon, label }) {
   );
 }
 
-export function ImagePanel({ draft, change, errors }) {
+export function ImagePanel({ draft, change, errors, canGenerate }) {
   const { t } = useTranslation();
   return (
     <Panel title={t("gen.images")} required icon={<Images />} action={
-      <span className="text-xs text-muted-foreground tabular-nums">{draft.images.length}/10</span>
+      <span className="text-xs text-muted-foreground tabular-nums">{draft.images.length}/{uploadRules.images.limit}</span>
     }>
       {!!draft.images.length && (
         <div className="relative overflow-hidden rounded-xl bg-background">
@@ -101,7 +91,7 @@ export function ImagePanel({ draft, change, errors }) {
           </span>
         </div>
       )}
-      <Upload kind="images" files={draft.images} change={change} error={errors.images} icon={<ImagePlus />} label={t("compose.addImages")} />
+      <Upload kind="images" schematics={canGenerate ? draft.schems : undefined} files={draft.images} change={change} error={errors.images} icon={<ImagePlus />} label={t("compose.addImages")} />
     </Panel>
   );
 }

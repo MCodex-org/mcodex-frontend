@@ -7,7 +7,8 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "../ui/dialog"
 import { PostDescription, PostOutput, PostVersions } from "../PostComponents";
 import { Classification } from "./Classification";
 import { Designers, Permissions, Videos } from "./Extras";
-import { DownloadsPanel, ImagePanel, DraftImage } from "./Uploads";
+import { DraftImage } from "./DraftImage";
+import { DownloadsPanel, ImagePanel } from "./Uploads";
 
 function Preview({ draft }) {
   const { t } = useTranslation();

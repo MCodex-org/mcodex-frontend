@@ -1,4 +1,4 @@
-import { createSchematicViewer } from "tmcc-viewer";
+import { createViewer } from "./renderer.js";
 import { color } from "./palette.js";
 import { labels } from "./labels.js";
 import { fetchSchematic, schematicUrl } from "./files.js";
@@ -159,18 +159,8 @@ async function load() {
   let fetching = true;
   try {
     if (!viewer) {
-      viewer = createSchematicViewer(scene, {
-        controls: "orbit", navCube: !preview, grid: !preview, entitiesVisible: import.meta.env.VANILLA_TEXTURES,
-        background: light ? 0xf0f2f6 : 0x0f1117,
-        vanillaPackUrl: import.meta.env.PACK_URL,
-        vanillaPackAssetsUrl: import.meta.env.VANILLA_TEXTURES ? "/viewer/pack-assets/" : undefined,
-        rendererOptions: {
-          // Preserve TMCC's gamma correction everywhere. Skip the heavier passes on touch devices.
-          postProcessingOptions: { enableSSAO: !touch, enableSMAA: !touch },
-          sidebarOptions: { enabled: false },
-          definitionRegionOptions: { showOnLoad: false }, resourcePackOptions: { showMissingPackNotice: false },
-          maxPixelRatio: preview ? 1.5 : 2,
-        },
+      viewer = createViewer(scene, {
+        full: !preview, light,
         onStatus({ phase, progress }) {
           if (phase === "building") status(t.building + (progress ? " " + Math.round(progress * 100) + "%" : ""));
           if (phase === "preview") byId("status").hidden = true;

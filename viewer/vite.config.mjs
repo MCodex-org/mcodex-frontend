@@ -95,7 +95,10 @@ export default defineConfig(async () => {
     base: "/viewer/",
     publicDir: false,
     assetsInclude: ["**/*.wasm"],
-    build: { outDir: "../public/viewer", emptyOutDir: true, target: "es2022" },
+    build: {
+      outDir: "../public/viewer", emptyOutDir: true, target: "es2022",
+      rollupOptions: { input: [resolve(root, "index.html"), resolve(root, "generate.html")] },
+    },
     resolve: {
       dedupe: ["three"],
       alias: [

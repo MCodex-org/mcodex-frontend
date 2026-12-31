@@ -1,3 +1,4 @@
+import { capturePng } from "./capture.js";
 import markup from "./full.html?raw";
 import { schematicUrl } from "./files.js";
 import "./full.css";
@@ -225,7 +226,7 @@ export function setupFullViewer({ byId: $, t, lang, openFile, openUrl, closeFile
   $("shot").onclick = async () => {
     $("shot").disabled = true;
     try {
-      const blob = await viewer.screenshot({ transparent: $("transparent").checked });
+      const blob = await capturePng(viewer, { transparent: $("transparent").checked });
       download({ blob, filename: filename.replace(/\.[^.]+$/, "") + ".png" });
     } catch {
       notify(t.exportError);
