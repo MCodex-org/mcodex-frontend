@@ -8,8 +8,8 @@ import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Loading } from "../ui/loading";
 
-export function FileGroup({ files, names, schematics = false, label }) {
-  const { t } = useTranslation();
+export function FileGroup({ files, names, counts, schematics = false, label }) {
+  const { t, i18n } = useTranslation();
   if (!files?.length) return null;
   return (
     <section className="min-w-0">
@@ -20,10 +20,16 @@ export function FileGroup({ files, names, schematics = false, label }) {
       {files.map(file => {
         const url = file.url || mediaUrl(file);
         const name = file.name || mediaName(file, names);
+        const total = counts?.[file];
         return (
           <div key={url} className="border-t border-border py-3">
             <div className="flex items-center gap-2">
-              <span className="mr-auto text-sm wrap-anywhere">{name}</span>
+              <span className="mr-auto min-w-0 text-sm wrap-anywhere">
+                {name}
+                {total != null && <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
+                  {t("filter.downloads")} · {total.toLocaleString(i18n.resolvedLanguage)}
+                </span>}
+              </span>
               {schematics && <SchematicPreview url={url} name={name} />}
               <Button size="icon" asChild>
                 <a href={url} download={name} aria-label={t("post.downloads") + " " + name}><Download /></a>
@@ -51,8 +57,8 @@ function Files({ postId }) {
   }
   return (
     <>
-      <FileGroup names={data.file_names} files={data.schem_urls} schematics />
-      <FileGroup names={data.file_names} files={data.wdl_urls} />
+      <FileGroup names={data.file_names} counts={data.file_downloads} files={data.schem_urls} schematics />
+      <FileGroup names={data.file_names} counts={data.file_downloads} files={data.wdl_urls} />
     </>
   );
 }
@@ -91,9 +97,13 @@ function StaticFiles({ vendor, postId }) {
 }
 
 export function Downloads({ post }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const style = "relative border-border bg-muted/60 text-foreground hover:bg-primary hover:text-primary-foreground";
-  const count = post.source && post.downloads != null && <span className="tabular-nums">{post.downloads}</span>;
+  const total = post.downloads?.toLocaleString(i18n.resolvedLanguage);
+  const count = total != null && <span className="tabular-nums">
+    {post.downloads.toLocaleString(i18n.resolvedLanguage, { notation: "compact", maximumFractionDigits: 1 })}
+  </span>;
+  const label = [t("post.downloads"), total, post.title].filter(Boolean).join(" · ");
   if (post.redirect) return (
     <Button asChild size="sm" variant="outline" className={style}>
       <a href={post.redirect} target="_blank" rel="noreferrer" title={t("site.reden")}
@@ -105,7 +115,7 @@ export function Downloads({ post }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size={post.source ? "sm" : "icon-sm"} variant="outline" aria-label={t("post.downloads") + " · " + post.title}
+        <Button size={total != null || post.source ? "sm" : "icon-sm"} variant="outline" aria-label={label} title={label}
           className={style}>
           <Download />{count}
         </Button>

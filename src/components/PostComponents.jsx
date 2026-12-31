@@ -143,13 +143,15 @@ function SectionHeading({ icon, children }) {
 const panel = "min-w-0 rounded-2xl border border-border bg-card p-5";
 
 export function DownloadPanel({ post }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const count = (post.schem_urls?.length || 0) + (post.wdl_urls?.length || 0);
   return (
     <section className={panel + " max-lg:order-2" + (post.source ? "" : " pb-2")}>
       <SectionHeading icon={<Download />}>
         {t("post.downloads")}
-        {!post.source && <span className="ml-auto rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{count}</span>}
+        {!post.source && post.downloads != null && <span className="ml-auto rounded-md bg-muted px-2 py-0.5 text-sm font-semibold tabular-nums">
+          {post.downloads.toLocaleString(i18n.resolvedLanguage)}
+        </span>}
       </SectionHeading>
       {post.source ? (
         <div className="grid min-w-0 grid-cols-1 gap-3">
@@ -157,8 +159,8 @@ export function DownloadPanel({ post }) {
         </div>
       ) : count ? (
         <div className="space-y-3">
-          <FileGroup names={post.file_names} files={post.schem_urls} schematics />
-          <FileGroup names={post.file_names} files={post.wdl_urls} />
+          <FileGroup names={post.file_names} counts={post.file_downloads} files={post.schem_urls} schematics />
+          <FileGroup names={post.file_names} counts={post.file_downloads} files={post.wdl_urls} />
         </div>
       ) : <p className="pb-3 text-sm text-muted-foreground">{t("post.no_downloads")}</p>}
     </section>

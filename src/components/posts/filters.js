@@ -1,6 +1,6 @@
 // Both post endpoints return up to 50 results per page.
 export const POSTS_PER_PAGE = 50;
-export const sortKeys = ["latest", "oldest", "total_votes"];
+export const sortKeys = ["latest", "oldest", "total_votes", "downloads"];
 export const emptyFilters = {
   recommended: false, schems: false, wdl: false, category: "", subcategory: "",
   version: "", tags: { with: [], without: [] }, otherLang: true,

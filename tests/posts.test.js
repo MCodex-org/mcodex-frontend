@@ -72,3 +72,9 @@ test("post and dashboard URLs accept only pages with a valid offset", () => {
     assert.equal(readPage(new URLSearchParams({ page: value })), 1);
   }
 });
+
+test("download sorting survives a shared posts URL", () => {
+  const filters = readFilters(new URLSearchParams("sort=downloads"), true);
+  assert.equal(filters.sort, "downloads");
+  assert.equal(writeFilters(filters).toString(), "sort=downloads");
+});

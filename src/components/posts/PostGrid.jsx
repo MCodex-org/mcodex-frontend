@@ -30,7 +30,7 @@ function PostCard({ post, tags, list }) {
           list ? "w-[30%] shrink-0 sm:w-52 lg:w-64" : "aspect-video")}>
           <PostImage key={post.thumbnail} file={post.thumbnail} external={!!source} />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col p-4">
+        <div className="@container flex min-w-0 flex-1 flex-col p-4">
           {source && (
             <span className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
               <span className={cn("size-2 rounded-full", source.color)} />{source.name}
@@ -55,16 +55,18 @@ function PostCard({ post, tags, list }) {
             {names.slice(0, 3).map(tag => <Tag key={tag.id} tag={tag} />)}
             {names.length > 3 && <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs">+{names.length - 3}</span>}
           </div>
-          <div className="mt-4 flex items-center gap-2 border-t border-border pt-3 text-[13px] text-foreground/80">
-            <UserAvatar profile={post.owner} previewUrl={source && post.owner?.picture} size="sm" />
-            <span className="mr-auto truncate" title={t("post.posted_by")}>{post.owner?.display_name || t("gen.unknown")}</span>
-            <Popover.Trigger asChild ref={detailsButton}>
-              <Button variant="ghost" size="icon-sm" aria-label={t("browser.details") + " · " + post.title}
-                className="relative size-7 text-muted-foreground sm:[@media(hover:hover)]:not-focus-visible:sr-only">
-                <Info />
-              </Button>
-            </Popover.Trigger>
-            {!source && <span className="mr-1 inline-flex items-center gap-1 text-sm font-medium tabular-nums" title={t("filter.total_votes")}>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-[13px] text-foreground/80">
+            <div className="flex min-w-0 flex-1 items-center gap-2 @max-[16rem]:basis-full">
+              <UserAvatar profile={post.owner} previewUrl={source && post.owner?.picture} size="sm" />
+              <span className="mr-auto truncate" title={t("post.posted_by")}>{post.owner?.display_name || t("gen.unknown")}</span>
+              <Popover.Trigger asChild ref={detailsButton}>
+                <Button variant="ghost" size="icon-sm" aria-label={t("browser.details") + " · " + post.title}
+                  className="relative size-7 text-muted-foreground sm:[@media(hover:hover)]:not-focus-visible:sr-only">
+                  <Info />
+                </Button>
+              </Popover.Trigger>
+            </div>
+            {!source && <span className="mr-1 inline-flex items-center @max-[16rem]:mr-auto gap-1 text-sm font-medium tabular-nums" title={t("filter.total_votes")}>
               <ArrowBigUp className="size-4.5 fill-primary text-primary" />
               <span className="sr-only">{t("filter.total_votes")} </span>{post.cached_vote_count ?? 0}
             </span>}

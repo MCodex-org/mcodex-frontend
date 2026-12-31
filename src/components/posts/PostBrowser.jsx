@@ -17,6 +17,7 @@ function SortMenu({ sort, onChange }) {
     latest: t("filter.latest"),
     oldest: t("filter.oldest"),
     total_votes: t("filter.total_votes"),
+    downloads: t("filter.downloads"),
   };
   return (
     <ChoiceMenu icon={<ArrowUpDown />} className="h-10 max-w-36 max-sm:size-10 max-sm:has-[>svg]:px-0 max-sm:[&>span]:sr-only max-sm:[&>svg:last-child]:hidden"
