@@ -1,0 +1,127 @@
+.calculator-community {
+  padding-top: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.slime-calculator > div {
+  padding: 1rem clamp(1rem, 2vw, 2rem);
+  container-type: inline-size;
+}
+
+.slime-calculator h2 {
+  font-size: 1.25rem;
+}
+
+.slime-calculator h2 + button {
+  height: 2rem;
+}
+
+.slime-calculator p {
+  line-height: 1.25rem;
+}
+
+.slime-calculator label {
+  gap: 0.25rem;
+}
+
+.slime-calculator input {
+  height: 2.25rem;
+}
+
+.slime-map {
+  --cell: 21px;
+  display: grid;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.slime-chart {
+  width: min(100%, calc(var(--chunks) * var(--cell)));
+  margin-inline: auto;
+}
+
+.slime-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--chunks), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--chunks), minmax(0, 1fr));
+  aspect-ratio: 1;
+}
+
+/* The full cell is clickable, including the space around its colored square. */
+.slime-grid button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background-color: var(--color-muted);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  outline-offset: -2px;
+}
+
+.slime-map .slime-chunk {
+  background-color: #84be25;
+}
+
+.slime-grid button:hover {
+  outline: 1px solid var(--color-foreground);
+}
+
+.slime-grid button[aria-pressed="true"] {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 0;
+}
+
+.slime-grid button:focus-visible {
+  outline-color: var(--color-foreground);
+  outline-style: solid;
+}
+
+.slime-position {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 1px #0008;
+}
+
+@container (min-width: 23rem) {
+  .slime-map {
+    grid-template-columns: min(55%, calc(var(--chunks) * var(--cell))) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 3rem);
+  }
+}
+
+@media (width < 40rem) {
+  .slime-calculator > div {
+    padding-block: 0.75rem;
+  }
+
+  /* The mobile picker already shows the active calculator's name. */
+  .slime-calculator .calculator-header {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .slime-calculator .calculator-header h2 {
+    display: none;
+  }
+
+  .slime-calculator .calculator-header p {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .slime-calculator .calculator-coordinates label {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  .slime-calculator .calculator-coordinates label span {
+    grid-column: 1 / -1;
+  }
+}

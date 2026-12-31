@@ -1,5 +1,6 @@
 import { auth } from "./auth.js";
 import { browser, home } from "./browser.js";
+import { calc } from "./calculators.js";
 import { compose, createPost, editPost } from "./compose.js";
 import { dashboard } from "./dashboard.js";
 import { extra } from "./extra.js";
@@ -22,7 +23,7 @@ export const languages = {
 };
 
 const sections = {
-  auth, browser, compose, dashboard, extra, filter, footer, forum, gen, home, post, profile, site, staff, thread,
+  auth, browser, calc, compose, dashboard, extra, filter, footer, forum, gen, home, post, profile, site, staff, thread,
   create_post: createPost,
   create_profile: createProfile,
   edit_post: editPost,

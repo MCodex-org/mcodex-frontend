@@ -5,7 +5,7 @@ import { headTags, pageMetadata, renderPage } from "../src/lib/seo.js";
 const env = { api: "https://api.example.com", cdn: "https://cdn.example.com/" };
 
 test("public pages have distinct canonical URLs and the home redirect points to posts", async () => {
-  for (const path of ["/", "/posts", "/forums", "/extra", "/terms", "/privacy", "/cookies"]) {
+  for (const path of ["/", "/posts", "/forums", "/tools/calculators", "/extra", "/terms", "/privacy", "/cookies"]) {
     const meta = await pageMetadata(path);
     assert.equal(meta.canonical, "https://mcodex.org" + (path === "/" ? "/posts" : path));
     assert.match(headTags(meta), /property="og:url"/);

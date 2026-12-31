@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogIn, Menu, Search, Upload } from "lucide-react";
+import { Calculator, ChevronDown, LogIn, Menu, Search, Upload } from "lucide-react";
 import { createPath, Link, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "../stores/authStore";
@@ -67,12 +67,22 @@ function GlobalSearch() {
   );
 }
 
+function CalculatorLink() {
+  const { t } = useTranslation();
+  return (
+    <DropdownMenuItem asChild>
+      <Link to="/tools/calculators"><Calculator />{t("calc.title")}</Link>
+    </DropdownMenuItem>
+  );
+}
+
 export default function NavBar() {
   const { t } = useTranslation();
   const onPosts = useMatch("/posts");
   const farmForum = useMatch("/posts/:id/forum");
   const { pathname } = useLocation();
   const section = farmForum ? "/forums" : "/" + pathname.split("/")[1];
+  const linkStyle = "flex h-full items-center border-b-2 border-transparent pt-0.5 hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-highlight";
   const links = [
     ["/posts", t("gen.posts")], ["/forums", t("browser.forums")], ["/extra", t("gen.extra")],
   ];
@@ -89,6 +99,9 @@ export default function NavBar() {
                 <DropdownMenuItem key={url} asChild><Link to={url}>{label}</Link></DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
+              <div className="px-2 pt-1 text-xs font-medium text-muted-foreground">{t("gen.tools")}</div>
+              <CalculatorLink />
+              <DropdownMenuSeparator />
               <DropdownMenuItem asChild><a href={import.meta.env.VITE_DISCORD_INVITE_URL}>{t("gen.discord_server")}</a></DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -97,10 +110,19 @@ export default function NavBar() {
         <div className="ml-4 hidden h-full items-center gap-5 xl:ml-10 xl:gap-8 text-[15px] font-medium text-muted-foreground lg:flex">
           {links.map(([url, label]) => (
             <Link key={url} to={url} aria-current={section === url ? "page" : undefined}
-              className="flex h-full items-center border-b-2 border-transparent pt-0.5 hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-highlight">
+              className={linkStyle}>
               {label}
             </Link>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-current={section === "/tools" ? "page" : undefined}
+              className={linkStyle + " cursor-pointer gap-1 data-[state=open]:text-foreground"}>
+              {t("gen.tools")}<ChevronDown className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" sideOffset={6}>
+              <CalculatorLink />
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="ml-auto flex items-center gap-0.5 sm:gap-3">
           {!onPosts && <GlobalSearch />}

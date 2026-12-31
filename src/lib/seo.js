@@ -4,6 +4,7 @@ const site = "https://mcodex.org";
 const pages = new Map([
   ["/posts", ["Minecraft schematics and builds", "Discover Minecraft farms and technical builds. Browse by version, compare outputs and download schematics or world saves."]],
   ["/forums", ["Minecraft community forums", "Ask questions about Minecraft farms, find troubleshooting tips and discuss builds with their designers."]],
+  ["/tools/calculators", ["Technical Minecraft calculators", "Find slime chunks, convert Nether coordinates and plan storage, comparator signals and piglin bartering in Minecraft Java Edition."]],
   ["/extra", ["More Minecraft schematics", "Explore Minecraft builds from Minemev, RedenMC and Choculaterie in one place."]],
   ["/terms", ["Terms & Conditions", "Read the terms for using MCodex, sharing builds and participating in discussions."]],
   ["/privacy", ["Privacy Policy", "Learn how MCodex handles account data, published content and information shared with other services."]],

@@ -188,7 +188,7 @@ export const gen = {
     output: "Verim",
     users: "Kullanıcılar",
     search: "Ara",
-    tools: "Bağlantılar",
+    tools: "Araçlar",
     log_in: "Hesaba gir",
     log_out: "Hesaptan Çık",
     upload: "Yükle",

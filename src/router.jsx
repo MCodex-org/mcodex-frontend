@@ -17,6 +17,7 @@ const ProfileSettingsPage = lazyWithReload(() => import("./pages/ProfileSettings
 const OAuthCallbackPage = lazyWithReload(() => import("./pages/OAuthCallbackPage.jsx"));
 const EditPostPage = lazyWithReload(() => import("./pages/EditPostPage.jsx"));
 const AddTranslationPage = lazyWithReload(() => import("./pages/AddTranslationPage.jsx"));
+const CalculatorsPage = lazyWithReload(() => import("./pages/CalculatorsPage.jsx"));
 const ExtraPage = lazyWithReload(() => import("./pages/ExtraPage.jsx"));
 const ExtraPostPage = lazyWithReload(() => import("./pages/ExtraPostPage.jsx"));
 const ForumsPage = lazyWithReload(() => import("./pages/ForumsPage.jsx"));
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
       { path: "edittranslation/:lang/:id", element: <AuthGuard><EditPostPage /></AuthGuard> },
       { path: "u/:username", element: <ProfilePage /> },
       { path: "profilesettings", element: <AuthGuard><ProfileSettingsPage /></AuthGuard> },
+      { path: "tools/calculators", element: <CalculatorsPage /> },
       { path: "extra", element: <ExtraPage /> },
       { path: "extra/:vendor/:id", element: <ExtraPostPage /> },
       ...["terms", "privacy", "cookies"].map(policy => ({
