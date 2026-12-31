@@ -1,3 +1,4 @@
+import { schematicBlob } from "./files.js";
 import { createViewer } from "./renderer.js";
 import { angles, fitSilhouette, frame, width, height } from "./capture.js";
 
@@ -19,8 +20,9 @@ async function generate({ files, startAngles = [] }, port) {
     for (const [index, file] of files.entries()) {
       const start = startAngles[index] ?? 0;
       if (start >= angles.length) continue;
-      const url = URL.createObjectURL(file);
+      let url;
       try {
+        url = URL.createObjectURL(await schematicBlob(file));
         await viewer.load(url, file.name);
         const info = viewer.getInfo();
         if (!info?.blockCount) throw new Error("Empty schematic");
@@ -42,7 +44,7 @@ async function generate({ files, startAngles = [] }, port) {
         console.error("Schematic image generation failed", error);
         port.postMessage({ type: "failed", index });
       } finally {
-        URL.revokeObjectURL(url);
+        if (url) URL.revokeObjectURL(url);
       }
     }
     port.postMessage({ type: "done" });

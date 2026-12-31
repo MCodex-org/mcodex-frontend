@@ -34,7 +34,7 @@ function FileList({ files, change, images }) {
   ));
 }
 
-function Upload({ kind, files, change, error, icon, label, schematics }) {
+function Upload({ kind, files, change, error, icon, label, schematics, openGenerator }) {
   const { t } = useTranslation();
   const input = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -67,7 +67,7 @@ function Upload({ kind, files, change, error, icon, label, schematics }) {
           <span className={`text-xs font-normal ${emptyCover ? "text-white/80" : "text-muted-foreground"}`}>{t("compose.drop")}</span>
         </button>
       )}
-      {schematics && <SchematicImages schematics={schematics} draftImages={files} limit={limit} onApply={update} />}
+      {schematics && <SchematicImages schematics={schematics} draftImages={files} limit={limit} onApply={update} defaultOpen={openGenerator} />}
       {!!files.length && <div className="max-h-64 space-y-2 overflow-y-auto">
         <FileList files={files} images={images} change={next => { setIssue(null); change(kind, next); }} />
       </div>}
@@ -76,7 +76,7 @@ function Upload({ kind, files, change, error, icon, label, schematics }) {
   );
 }
 
-export function ImagePanel({ draft, change, errors, canGenerate }) {
+export function ImagePanel({ draft, change, errors, openGenerator }) {
   const { t } = useTranslation();
   return (
     <Panel title={t("gen.images")} required icon={<Images />} action={
@@ -91,7 +91,7 @@ export function ImagePanel({ draft, change, errors, canGenerate }) {
           </span>
         </div>
       )}
-      <Upload kind="images" schematics={canGenerate ? draft.schems : undefined} files={draft.images} change={change} error={errors.images} icon={<ImagePlus />} label={t("compose.addImages")} />
+      <Upload kind="images" schematics={draft.schems} openGenerator={openGenerator} files={draft.images} change={change} error={errors.images} icon={<ImagePlus />} label={t("compose.addImages")} />
     </Panel>
   );
 }

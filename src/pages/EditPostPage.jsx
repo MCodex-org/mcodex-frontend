@@ -25,5 +25,6 @@ export default function EditPostPage({ files }) {
       </div>
     );
   }
-  return <EditPost key={id} post={data} requested={lang ?? params.get("lang")} dashboard={dashboard} files={files} />;
+  return <EditPost key={id} post={data} requested={lang ?? params.get("lang")} dashboard={dashboard} files={files}
+    openGenerator={files && state?.generateImages} />;
 }

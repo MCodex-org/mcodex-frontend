@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import JSZip from "jszip";
 import { PerspectiveCamera, Vector3 } from "three";
 import { angles, capturePng, fitSilhouette, frame, width, height } from "../viewer/capture.js";
-import { schematicUrl, fetchSchematic } from "../viewer/files.js";
+import { schematicUrl, fetchSchematic, schematicBlob } from "../viewer/files.js";
 import { labels } from "../viewer/labels.js";
 import { languages } from "../src/i18n/resources.js";
 import { viewerResources } from "../viewer/resources.mjs";
@@ -34,6 +34,19 @@ test("schematic requests omit credentials and referrers and surface download err
   await assert.rejects(fetchSchematic(url));
   fetch.mock.mockImplementationOnce(async () => new Response("", { headers: { "content-length": "99999999" } }));
   await assert.rejects(fetchSchematic(url));
+});
+
+test("thumbnail generation accepts local files and safely fetches stored schematics", async t => {
+  const file = new File(["local"], "farm.schem");
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response("stored"));
+  assert.equal(await schematicBlob(file), file);
+  await assert.rejects(schematicBlob({ url: "javascript:alert(1)" }));
+  assert.equal(fetch.mock.callCount(), 0);
+  const url = "https://cdn.example/schematics/farm%20%231.nbt";
+  const blob = await schematicBlob({ name: "Farm.nbt", url });
+  assert.equal(await blob.text(), "stored");
+  assert.equal(fetch.mock.calls[0].arguments[0], url);
+  assert.equal(fetch.mock.calls[0].arguments[1].credentials, "omit");
 });
 
 test("standalone viewer has complete translations for all frontend locales", () => {

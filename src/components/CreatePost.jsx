@@ -26,7 +26,7 @@ export default function CreatePost({ postId }) {
   const { mutate, isPending, error } = translationOnly ? translate : create;
   const errors = submitted ? postErrors(draft, translationOnly) : {};
   const change = (key, value) => setDraft(prev => ({ ...prev, [key]: value }));
-  const fields = { draft, change, errors, canGenerate: !translationOnly };
+  const fields = { draft, change, errors };
 
   function submit(event) {
     event.preventDefault();

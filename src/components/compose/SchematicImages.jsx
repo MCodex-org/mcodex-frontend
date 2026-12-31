@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Camera, Check, ImagePlus, Minus } from "lucide-react";
+import { mediaUrl } from "@/lib/media";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
@@ -32,7 +33,11 @@ function Picker({
     }
     watch();
     iframe.onload = () => {
-      iframe.contentWindow.postMessage({ type: "generate", files: schematics, startAngles }, location.origin, [port2]);
+      // Preserve the original draft entries as cache keys and for the edit payload.
+      const files = schematics.map(file => file.stored
+        ? { name: file.name, url: new URL(mediaUrl(file.stored), location.href).href }
+        : file);
+      iframe.contentWindow.postMessage({ type: "generate", files, startAngles }, location.origin, [port2]);
     };
     iframe.src = "/viewer/generate.html";
     port1.onmessage = ({ data }) => {
@@ -129,10 +134,12 @@ function Picker({
   );
 }
 
-export function SchematicImages({ schematics, draftImages, limit, onApply }) {
+export function SchematicImages({ schematics, draftImages, limit, onApply, defaultOpen }) {
   const { t } = useTranslation();
   const [cache, setCache] = useState(() => new Map());
-  const [startAngles, setStartAngles] = useState(null);
+  const [startAngles, setStartAngles] = useState(() =>
+    defaultOpen && schematics.length && draftImages.length < limit ? schematics.map(() => 0) : null
+  );
   const [selected, setSelected] = useState([]);
   const [removed, setRemoved] = useState([]);
   const images = schematics.map(file => cache.get(file) ?? []);

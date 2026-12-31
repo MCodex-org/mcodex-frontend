@@ -1,5 +1,4 @@
-// The address is supplied in a fragment. Never pass an arbitrary scheme or credentials
-// through to the download link. Locally selected files get a blob URL only after selection.
+// Use the same HTTPS and credential checks for previews, downloads and generation.
 export function schematicUrl(value) {
   if (!value || !URL.canParse(value)) return null;
   const url = new URL(value);
@@ -23,4 +22,12 @@ export async function fetchSchematic(url) {
     chunks.push(chunk);
   }
   return new Blob(chunks);
+}
+
+// Edit drafts can mix newly selected files and schematics already on the CDN.
+export async function schematicBlob(file) {
+  if (file instanceof Blob) return file;
+  const url = schematicUrl(file.url);
+  if (!url) throw new Error("Invalid schematic URL");
+  return fetchSchematic(url);
 }

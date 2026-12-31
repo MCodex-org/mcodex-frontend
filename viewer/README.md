@@ -20,8 +20,9 @@ to inspect the original data. Loot tables are not rolled by the viewer.
 
 ## Post thumbnails
 
-Create Post loads `/viewer/generate.html` only when the picker opens. The parent
-passes local files and a MessagePort to a same-origin iframe. One renderer
+The post editor loads `/viewer/generate.html` only when the picker opens. The parent
+passes local files or HTTPS links to saved schematics and a MessagePort to a
+same-origin iframe. Only uncached schematics are fetched. One renderer
 processes the files in order and returns four transparent 1280 × 720 PNGs per
 schematic. Closing the picker releases the renderer. The draft caches finished
 angles in memory for each uploaded file. Reopening the picker only renders

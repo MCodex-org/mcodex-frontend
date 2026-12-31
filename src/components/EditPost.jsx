@@ -37,7 +37,7 @@ function LanguagesBar({ id, dashboard, translations, edits = [], active, select,
   );
 }
 
-export default function EditPost({ post, requested, dashboard, files }) {
+export default function EditPost({ post, requested, dashboard, files, openGenerator }) {
   const { t, i18n } = useTranslation();
   const moderator = useAuthStore(state => state.profile?.access?.posts);
   const [original, setOriginal] = useState(() => editDraft(post));
@@ -104,7 +104,7 @@ export default function EditPost({ post, requested, dashboard, files }) {
 
   const languageTabs = <LanguagesBar dashboard={dashboard} id={post.id} translations={translations} edits={changes.translations}
     active={active} select={setActive} invalid={invalid.languages} />;
-  const fields = { draft, change, errors: { ...invalid.errors, ...invalid.languages[active] } };
+  const fields = { draft, change, openGenerator, errors: { ...invalid.errors, ...invalid.languages[active] } };
   const footer = (
     <div data-sticky-actions={dirty || undefined} className={`mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background py-4 ${dirty ? "sticky bottom-0 z-20" : ""}`}>
       {!moderator && post.approval_status !== 0 && <p className="w-full text-sm text-muted-foreground">{t("staff.resubmit")}</p>}
