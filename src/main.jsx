@@ -58,6 +58,6 @@ root.render(
       <RouterProvider router={router} />
       {import.meta.env.VITE_QUERY_DEVTOOLS === "true" && <ReactQueryDevtools />}
     </QueryClientProvider>
-    <Analytics />
+    {import.meta.env.VERCEL_HOSTED && <Analytics />}
   </StrictMode>
 );

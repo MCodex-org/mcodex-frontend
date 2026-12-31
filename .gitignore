@@ -30,3 +30,8 @@ dist-ssr
 
 # Generated standalone viewer
 /public/viewer/
+
+# Local Cloudflare development
+.wrangler/
+.dev.vars
+.dev.vars.*

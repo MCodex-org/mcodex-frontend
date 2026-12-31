@@ -1,3 +1,4 @@
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
@@ -41,6 +42,7 @@ const extraApi = {
 };
 
 export default defineConfig(({ mode }) => ({
+  define: { "import.meta.env.VERCEL_HOSTED": JSON.stringify(process.env.VERCEL === "1") },
   optimizeDeps: { entries: ["index.html"] },
   server: {
     proxy: {
