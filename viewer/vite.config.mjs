@@ -102,6 +102,7 @@ export default defineConfig(async () => {
     resolve: {
       dedupe: ["three"],
       alias: [
+        { find: "tmcc-items", replacement: resolve(tmcc, "src/viewer/MaterialItems.ts") },
         { find: "tmcc-viewer", replacement: resolve(tmcc, "src/viewer.ts") },
         { find: "events", replacement: resolve(modules, "events/events.js") },
         { find: "nucleation", replacement: resolve(modules, "nucleation/nucleation-original.js") },

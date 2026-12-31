@@ -47,6 +47,17 @@
       <ul id="list"></ul>
     </aside>
   </main>
+  <dialog id="container-popup" aria-labelledby="container-name">
+    <div id="inventory" hidden>
+      <div class="inventory-heading">
+        <b id="container-name"></b>
+        <small id="occupied"></small>
+        <button id="close-container" data-label="close"></button>
+      </div>
+      <div id="slots" role="group" aria-labelledby="container-name"></div>
+      <div id="stack-info" role="status"></div>
+    </div>
+  </dialog>
   <footer>
     <span id="hint"></span>
     <span class="links">TMCC Renderer <a href="/viewer/source.zip" download data-label="source"></a>

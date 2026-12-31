@@ -1,4 +1,6 @@
 import { createViewer } from "./renderer.js";
+import { getBlockDisplay } from "tmcc-items";
+import { inventoryFor } from "./inventory.js";
 import { color } from "./palette.js";
 import { labels } from "./labels.js";
 import { fetchSchematic, schematicUrl } from "./files.js";
@@ -20,7 +22,7 @@ let materials;
 let ready = false;
 let loading = false;
 const full = preview ? null : (await import("./full.js")).setupFullViewer({
-  byId, t, lang, openFile, openUrl, closeFile, toggleMaterials,
+  byId, t, lang, openFile, openUrl, closeFile, toggleMaterials, showInventory,
 });
 
 document.documentElement.lang = lang;
@@ -208,6 +210,58 @@ async function load() {
   }
 }
 
+function showInventory(hit) {
+  const wrapper = hit && viewer.raw.schematicManager.getFirstSchematic()?.schematicWrapper;
+  const inventory = inventoryFor(hit, wrapper);
+  byId("inventory").hidden = !inventory;
+  const grid = byId("slots");
+  grid.replaceChildren();
+  if (!inventory) return false;
+  const { slots, columns, kind, loot } = inventory;
+  const occupied = slots.filter(Boolean).length;
+  byId("container-name").textContent = getBlockDisplay(hit.id).name;
+  byId("occupied").textContent = occupied + " / " + slots.length;
+  grid.style.setProperty("--columns", columns);
+  grid.dataset.kind = kind;
+  const info = byId("stack-info");
+  info.textContent = loot ? t.loot : occupied ? t.itemHint : t.empty;
+  for (const [index, item] of slots.entries()) {
+    const cell = document.createElement(item ? "button" : "span");
+    grid.append(cell);
+    if (!item) continue;
+    const { name, iconUrl } = getBlockDisplay(item.id);
+    const label = (item.name ? item.name + " (" + name + ")" : name) + " × " + item.count.toLocaleString(lang);
+    cell.type = "button";
+    cell.title = label;
+    cell.setAttribute("aria-label", t.slot + " " + (index + 1) + ", " + label);
+    cell.onpointerenter = cell.onfocus = cell.onclick = () => { info.textContent = label; };
+    if (iconUrl?.startsWith("/viewer/assets/icons-")) {
+      const icon = document.createElement("img");
+      icon.alt = "";
+      icon.src = iconUrl;
+      cell.append(icon);
+    } else {
+      cell.append("?");
+    }
+    if (item.count > 1) {
+      const count = document.createElement("b");
+      count.textContent = item.count;
+      cell.append(count);
+    }
+  }
+  return true;
+}
+
+let start;
+scene.onpointerdown = event => { start = event.target.tagName === "CANVAS" ? event : null; };
+scene.onclick = event => {
+  if (!ready || !start || document.pointerLockElement || event.target !== start.target ||
+      Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 5) return;
+  const hit = viewer.pick(event.clientX, event.clientY);
+  if (full) full.inspect(hit);
+  else if (showInventory(hit)) byId("container-popup").showModal();
+};
+
 byId("open").onclick = () => byId("file").click();
 byId("file").onchange = event => {
   openFile(event.target.files[0]);
@@ -217,6 +271,9 @@ byId("retry").onclick = load;
 byId("search").oninput = showMaterials;
 
 if (preview) {
+  const popup = byId("container-popup");
+  byId("close-container").onclick = () => popup.close();
+  popup.onclick = event => { if (event.target === popup) popup.close(); };
   byId("toggle").onclick = () => toggleMaterials(byId("materials").hidden);
   byId("hide").onclick = () => {
     toggleMaterials(false);
@@ -225,7 +282,7 @@ if (preview) {
   desktop.onchange = () => toggleMaterials(ready && desktop.matches);
   byId("reset").onclick = () => viewer.resetView();
   window.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || popup.open) return;
     if (!desktop.matches && !byId("materials").hidden) byId("hide").click();
     else parent.postMessage("close-preview", location.origin);
   });

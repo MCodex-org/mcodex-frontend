@@ -150,3 +150,5 @@ dd { margin: 0; text-align: right }
   .full #upload small { display: none }
   .full .schem-nav-cube { transform: scale(.7); transform-origin: top left }
 }
+#raw-data { margin-top: 12px; font-size: 12px }
+#raw-data summary { color: var(--muted); cursor: pointer }

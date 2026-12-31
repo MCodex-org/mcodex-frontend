@@ -13,6 +13,11 @@ block and entity inspection, file conversion and PNG screenshots. On narrow
 screens, the bottom tabs open the materials, inspection, schematic and capture
 panels. Credits links to the source archive and license notices.
 
+Click or tap a container to inspect its saved slots. The preview uses a popup
+and the full viewer shows the inventory above the block properties. Hover,
+focus or tap an item to see its name and count. Expand NBT in the full viewer
+to inspect the original data. Loot tables are not rolled by the viewer.
+
 ## Post thumbnails
 
 Create Post loads `/viewer/generate.html` only when the picker opens. The parent

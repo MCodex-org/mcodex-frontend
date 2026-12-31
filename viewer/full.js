@@ -37,7 +37,7 @@ function download({ blob, filename }) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export function setupFullViewer({ byId: $, t, lang, openFile, openUrl, closeFile, toggleMaterials }) {
+export function setupFullViewer({ byId: $, t, lang, openFile, openUrl, closeFile, toggleMaterials, showInventory }) {
   const body = document.body;
   const compact = matchMedia("(max-width: 1023px)");
   const touch = matchMedia("(pointer: coarse)");
@@ -50,6 +50,7 @@ export function setupFullViewer({ byId: $, t, lang, openFile, openUrl, closeFile
   body.classList.add("full");
   document.querySelector("main").insertAdjacentHTML("beforeend", markup);
   $("viewport").append($("advanced"));
+  $("properties").before($("inventory"));
   $("materials").append($("upload"));
   $("materials").querySelector("h2").prepend(icon("layers"));
   $("hide").replaceChildren(icon("panel"));
@@ -140,7 +141,14 @@ export function setupFullViewer({ byId: $, t, lang, openFile, openUrl, closeFile
 
   function inspect(hit) {
     $("inspect-hint").hidden = !!hit;
-    $("nbt").hidden = true;
+    const container = showInventory(hit);
+    if (container && $("details").hidden) {
+      if (compact.matches) {
+        $("tabs").hidden = false;
+        panels(false, true, "inspection");
+      } else panels(!$("materials").hidden, true);
+    }
+    $("raw-data").hidden = true;
     $("nbt").textContent = "";
     $("picked").textContent = hit?.state || hit?.id || "";
     $("picked").hidden = !hit || !$("details").hidden;
@@ -160,18 +168,11 @@ export function setupFullViewer({ byId: $, t, lang, openFile, openUrl, closeFile
     const data = hit.blockEntity || hit.nbt;
     if (data) {
       $("nbt").textContent = JSON.stringify(data, (_, v) => typeof v === "bigint" ? String(v) : v, 2);
-      $("nbt").hidden = false;
+      $("raw-data").hidden = false;
+      $("raw-data").open = !container;
     }
     $("details").querySelector(".scroll").scrollTop = 0;
   }
-  let start;
-  scene.onpointerdown = event => { start = event.target.tagName === "CANVAS" ? event : null; };
-  scene.onclick = event => {
-    if (!viewer || !start || document.pointerLockElement || event.target !== start.target ||
-      Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 5) return;
-    inspect(viewer.pick(event.clientX, event.clientY));
-  };
-
   function camera(mode) {
     for (const button of $("camera").querySelectorAll("[data-mode]")) {
       button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
@@ -261,6 +262,7 @@ export function setupFullViewer({ byId: $, t, lang, openFile, openUrl, closeFile
   }
 
   return {
+    inspect,
     clear,
     prepare() {
       clear();

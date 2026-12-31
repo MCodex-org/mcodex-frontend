@@ -79,3 +79,32 @@ a { text-underline-offset: 3px }
   footer small { font-size: 10px }
   header { padding: 4px 10px }
 }
+
+#container-popup { width: min(438px, 96vw); max-height: 94dvh; padding: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--edge); border-radius: 14px }
+#container-popup::backdrop { background: #0008 }
+.full #close-container { display: none }
+#inventory { margin-bottom: 16px }
+#container-popup #inventory { margin: 0 }
+.inventory-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 10px }
+#container-name { font-weight: 600; overflow-wrap: anywhere }
+#occupied { margin-left: auto; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums }
+#slots {
+  display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 2px; margin: auto; max-width: calc(var(--columns) * 44px);
+  background: var(--canvas); padding: 4px; border-radius: 7px;
+}
+#slots > * {
+  display: grid; position: relative; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0;
+  border-radius: 3px; border: 0; background: color-mix(in srgb, var(--fg) 10%, var(--canvas));
+  box-shadow: inset 1px 1px 1px #0004, inset -1px -1px #fff1;
+}
+#slots button:is(:hover, :focus-visible) { background: var(--hover); outline: 2px solid var(--accent); outline-offset: -1px; z-index: 1 }
+#slots img { position: absolute; width: 84%; height: 84%; image-rendering: pixelated; pointer-events: none }
+#slots b { position: absolute; bottom: 0; right: 1px; color: white; font: bold 12px/1 ui-monospace, monospace; text-shadow: 1px 1px 1px black, -1px -1px 2px black, 0 0 2px black }
+#slots[data-kind=furnace] > :nth-child(2) { grid-area: 2 / 1 }
+#slots[data-kind=furnace] > :nth-child(3) { grid-area: 1 / 3 / 3; align-self: center; width: 100% }
+#slots[data-kind=furnace]::after { content: "→"; grid-area: 1 / 2 / 3; place-self: center; color: var(--muted); font-size: 20px }
+#slots[data-kind=brewing_stand] > :nth-child(-n+3) { grid-row: 2 }
+#slots[data-kind=brewing_stand] > :nth-child(4) { grid-area: 1 / 2 }
+#slots[data-kind=brewing_stand] > :nth-child(5) { grid-area: 1 / 1 }
+#stack-info { font-size: 12px; text-align: center; margin-top: 8px; color: var(--muted); overflow-wrap: anywhere }
