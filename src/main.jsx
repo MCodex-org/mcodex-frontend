@@ -31,6 +31,9 @@ router.subscribe(({ location }) => {
 
 axios.defaults.withCredentials = true;
 axios.interceptors.response.use(undefined, error => {
+  if (error.response?.data?.claimValidationErrors?.some(claim => claim.id === "st-ev")) {
+    useAuthStore.setState({ needsVerification: true, profile: null, profileError: false, linkRequired: false });
+  }
   if (error.response?.data?.code === "ACCOUNT_BANNED") {
     useAuthStore.setState({ banned: true, profile: null });
   }
@@ -58,6 +61,6 @@ root.render(
       <RouterProvider router={router} />
       {import.meta.env.VITE_QUERY_DEVTOOLS === "true" && <ReactQueryDevtools />}
     </QueryClientProvider>
-    {import.meta.env.VERCEL_HOSTED && <Analytics />}
+    {import.meta.env.VERCEL_HOSTED && !currentPath.startsWith("/auth/") && <Analytics />}
   </StrictMode>
 );

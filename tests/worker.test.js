@@ -57,3 +57,13 @@ test("unexpected upstream HTML never becomes a successful sitemap", async t => {
   t.mock.method(globalThis, "fetch", async () => new Response(html, { headers: { "Content-Type": "text/html" } }));
   assert.equal((await get("/sitemap.xml")).status, 503);
 });
+
+test("verification and recovery links load private pages without reflecting tokens", async () => {
+  for (const path of ["verify-email", "reset-password"]) {
+    const response = await get("/auth/" + path + "?tenantId=public&token=PRIVATE");
+    assert.equal(response.status, 200);
+    const page = await response.text();
+    assert.match(page, /noindex/);
+    assert.doesNotMatch(page, /PRIVATE/);
+  }
+});

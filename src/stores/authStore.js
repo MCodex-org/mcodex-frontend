@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import axios from "axios";
+import { resolveProfile } from "../lib/resolveProfile";
+import { readProfileLink, saveProfileLink, clearProfileLink } from "../lib/profileLink";
 import SuperTokens from 'supertokens-web-js';
 import SupertokensConfig from "../utils/SupertokensConfig";
 import Session from "supertokens-web-js/recipe/session";
@@ -11,11 +13,14 @@ const SERVER_URL = import.meta.env.VITE_SERVER_URL;
 export const useAuthStore = create((set, get) => ({
   initialized: false,
   banned: false,
+  needsVerification: false,
   user: null,
   profile: null,
   authLoading: true,
   profileLoading: false,
   profileError: false,
+  linkRequired: false,
+  pendingLink: readProfileLink(),
   error: null,
 
   initialize: async () => {
@@ -24,11 +29,11 @@ export const useAuthStore = create((set, get) => ({
       set({ initialized: true });
     }
     if (!await Session.doesSessionExist()) {
-      set({ user: null, banned: false, profile: null, profileError: false, authLoading: false });
+      set({ user: null, banned: false, needsVerification: false, profile: null, profileError: false, authLoading: false });
       return false;
     }
     const user = await Session.getUserId();
-    set({ user, banned: false, profile: null, profileLoading: true });
+    set({ user, banned: false, needsVerification: false, profile: null, profileLoading: true });
     await get().fetchProfile();
     set({ authLoading: false });
     return true;
@@ -46,7 +51,31 @@ export const useAuthStore = create((set, get) => ({
 
   logout: async () => {
     await Session.signOut();
-    set({ user: null, banned: false, profile: null, profileError: false, error: null });
+    if (get().pendingLink) get().cancelLink();
+    set({ user: null, banned: false, needsVerification: false, profile: null, linkRequired: false, profileError: false, error: null });
+  },
+
+  startLink: async () => {
+    const { data } = await axios.post(`${SERVER_URL}/api/profiles/link/start`);
+    const pendingLink = saveProfileLink(data.data);
+    try {
+      await Session.signOut();
+    } catch (err) {
+      clearProfileLink();
+      throw err;
+    }
+    set({ user: null, linkRequired: false, pendingLink });
+  },
+
+  confirmLink: async () => {
+    const { token, method } = get().pendingLink;
+    await axios.post(`${SERVER_URL}/api/profiles/link/confirm`, { token, method, accountId: get().profile.id });
+    get().cancelLink();
+  },
+
+  cancelLink: () => {
+    clearProfileLink();
+    set({ pendingLink: null });
   },
 
   socialSignIn: async (provider, returnTo) => {
@@ -71,14 +100,17 @@ export const useAuthStore = create((set, get) => ({
   },
 
   fetchProfile: async () => {
-    set({ profileLoading: true, profileError: false });
+    set({ profileLoading: true, profileError: false, linkRequired: false });
     try {
-      const { data } = await axios.get(`${SERVER_URL}/api/profiles/me`);
+      const { data } = await resolveProfile(axios, SERVER_URL, get().pendingLink);
       if (!data.success || !data.data) throw new Error("Missing profile");
-      set({ profile: data.data, banned: false, error: null });
+      set({ user: data.data.id, needsVerification: false, profile: data.data, banned: false, error: null });
     } catch (err) {
       // A failed request must not turn an existing account into a new profile.
-      set({ profile: null, profileError: err.response?.status !== 404 });
+      if (get().needsVerification) return;
+      const code = err.response?.data?.code;
+      const linkRequired = code === "PROFILE_LINK_REQUIRED";
+      set({ profile: null, linkRequired, profileError: !linkRequired && code !== "PROFILE_NOT_FOUND" });
     } finally {
       set({ profileLoading: false });
     }
@@ -90,6 +122,7 @@ export const useAuthStore = create((set, get) => ({
       if (data.success) set({ profile: data.data, profileError: false, error: null });
       return data;
     } catch (err) {
+      if (err.response?.data?.code === "PROFILE_LINK_REQUIRED") await get().fetchProfile();
       return { success: false, code: err.response?.data?.code };
     }
   },

@@ -19,7 +19,7 @@ export default function AuthForm({ registering = false }) {
   const { t } = useTranslation();
   const { state } = useLocation();
   const returnTo = returnPath(state?.returnTo);
-  const { authenticate, socialSignIn } = useAuthStore();
+  const { authenticate, socialSignIn, pendingLink, cancelLink } = useAuthStore();
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(null);
   const [error, setError] = useState("");
@@ -57,11 +57,22 @@ export default function AuthForm({ registering = false }) {
     <>
       <AuthTitle>{t(registering ? "auth.create_an_account" : "browser.welcomeBack")}</AuthTitle>
       <p className="mt-2 text-sm text-muted-foreground sm:text-[15px]">
-        {t(registering ? "auth.already_have_account" : "auth.new_to_mcodex")}{" "}
-        <Link className="font-medium text-highlight hover:underline" replace state={{ returnTo }}
-          to={registering ? "/login" : "/register"}>
-          {t(registering ? "gen.log_in" : "auth.create_an_account")}
-        </Link>
+        {pendingLink ? (
+          <>
+            {t("auth.link_sign_in")}{" "}
+            <button type="button" className="font-medium text-highlight hover:underline" onClick={cancelLink}>
+              {t("browser.cancel")}
+            </button>
+          </>
+        ) : (
+          <>
+            {t(registering ? "auth.already_have_account" : "auth.new_to_mcodex")}{" "}
+            <Link className="font-medium text-highlight hover:underline" replace state={{ returnTo }}
+              to={registering ? "/login" : "/register"}>
+              {t(registering ? "gen.log_in" : "auth.create_an_account")}
+            </Link>
+          </>
+        )}
       </p>
       <form className="mt-8" onSubmit={submit} aria-busy={!!pending}>
         <fieldset disabled={!!pending} className="grid min-w-0 grid-cols-2 gap-3">
@@ -97,6 +108,10 @@ export default function AuthForm({ registering = false }) {
               </Button>
             </div>
           </div>
+          {!registering && (
+            <Link className="-mt-2 justify-self-end text-sm font-medium text-highlight hover:underline"
+              state={{ returnTo }} to="/auth/reset-password">{t("emailAuth.forgot")}</Link>
+          )}
           {error && <p role="alert" className="text-sm text-destructive wrap-anywhere">{error}</p>}
           <Button type="submit" className="mt-1 h-11 text-[15px]" disabled={!!pending}>
             {t(registering ? "gen.register" : "gen.log_in")}

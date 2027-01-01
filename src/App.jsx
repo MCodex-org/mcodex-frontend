@@ -1,6 +1,7 @@
 import { Suspense, useRef } from "react";
 import { Loading } from "./components/ui/loading";
-import { Outlet, ScrollRestoration } from "react-router-dom";
+import { useAuthStore } from "./stores/authStore";
+import { createPath, Navigate, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import NavBar from "./components/NavBar";
 import BackToTop from "./components/BackToTop";
@@ -8,6 +9,9 @@ import Footer from "./components/Footer";
 
 const App = () => {
   const mainRef = useRef(null);
+  const location = useLocation();
+  const unverified = useAuthStore(state => state.user && state.needsVerification);
+  if (unverified) return <Navigate replace to="/auth/verify-email" state={{ returnTo: createPath(location) }} />;
 
   return (
     <div>

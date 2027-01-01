@@ -6,6 +6,8 @@ import AuthGuard from "./components/AuthGuard.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import { lazyWithReload } from "./components/lazyWithReload.js";
 
+const VerifyEmailPage = lazyWithReload(() => import("./pages/VerifyEmailPage.jsx"));
+const ResetPasswordPage = lazyWithReload(() => import("./pages/ResetPasswordPage.jsx"));
 const AuthForm = lazyWithReload(() => import("./components/AuthForm.jsx"));
 const CreateProfilePage = lazyWithReload(() => import("./pages/CreateProfilePage.jsx"));
 const StaffPage = lazyWithReload(() => import("./pages/StaffPage.jsx"));
@@ -60,6 +62,8 @@ const router = createBrowserRouter([
   {
     element: <AuthLayout />,
     children: [
+      { path: "/auth/verify-email", element: <VerifyEmailPage /> },
+      { path: "/auth/reset-password", element: <ResetPasswordPage /> },
       { path: "/login", element: <AuthGuard mode="guest"><AuthForm key="login" /></AuthGuard> },
       { path: "/register", element: <AuthGuard mode="guest"><AuthForm key="register" registering /></AuthGuard> },
       { path: "/createprofile", element: <AuthGuard mode="setup"><CreateProfilePage /></AuthGuard> },

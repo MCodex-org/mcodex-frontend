@@ -19,7 +19,7 @@ const fallback = {
   status: 200,
 };
 
-const privatePage = /^\/(?:login|register|createprofile|profilesettings|dashboard|staff|createpost|forums\/new|auth\/callback\/(?:github|google)|(?:editpost|editpostfiles|addtranslation)\/[\w-]+|edittranslation\/[\w-]+\/[\w-]+|extra\/[\w-]+\/[\w-]+)$/;
+const privatePage = /^\/(?:login|register|createprofile|profilesettings|dashboard|staff|createpost|forums\/new|auth\/(?:verify-email|reset-password|callback\/(?:github|google))|(?:editpost|editpostfiles|addtranslation)\/[\w-]+|edittranslation\/[\w-]+\/[\w-]+|extra\/[\w-]+\/[\w-]+)$/;
 
 // Only these routes can request public metadata. Never forward the visitor's cookies or query string.
 export async function pageMetadata(pathname, { api, cdn, signal } = {}) {
