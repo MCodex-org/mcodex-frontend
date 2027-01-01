@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import {
   BadgeCheck, BadgeMinus, Ban, Boxes, Lock, LockOpen, MessageSquare, Pin, SearchX, ShieldCheck,
-  UserCheck, Users,
+  UserCheck, Users, UserPlus, Pencil, Link2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/stores/authStore";
@@ -18,12 +18,16 @@ import { UserAvatar, VerifiedBadge } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { ReviewActions } from "@/components/ReviewActions";
+import DesignerDialog from "@/components/DesignerDialog";
+import { DesignerIdentity } from "@/components/DesignerSearch";
 import StaffDialog from "@/components/StaffDialog";
 import { DashboardSearch } from "./DashboardPage";
 
 const sections = [
   { key: "posts", permission: "posts", label: "gen.posts", icon: <Boxes className="size-4" />,
     filters: { pending: "browser.pending", "": "staff.allPosts", approved: "gen.approved", rejected: "browser.rejected" } },
+  { key: "designers", permission: "posts", label: "post.designers", icon: <UserCheck className="size-4" />,
+    filters: { "": "staff.allDesigners", staff_created: "staff.unclaimed", registered: "staff.registered" } },
   { key: "forums", permission: "forums", label: "browser.forums", icon: <MessageSquare className="size-4" />,
     filters: { "": "forum.questions", open: "forum.open", closed: "forum.closed", pinned: "forum.pinned", locked: "forum.locked" } },
   { key: "members", permission: "admin", label: "staff.members", icon: <Users className="size-4" />,
@@ -50,6 +54,7 @@ function PostRow({ item, onDeleted }) {
           <p className={meta}>
             <span className="wrap-anywhere">@{item.username}</span>
             <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString(i18n.resolvedLanguage, { dateStyle: "medium" })}</time>
+            {item.posted_by_staff && <span>{t("staff.posted")}</span>}
             {item.unlisted && <span>{t("browser.unlisted")}</span>}
             <span className="uppercase">{item.available_translations.join(" · ")}</span>
             <span className="md:hidden"><Status value={item.approval_status} /></span>
@@ -136,7 +141,32 @@ function MemberRow({ item, open }) {
   );
 }
 
-const rows = { posts: PostRow, members: MemberRow, forums: ForumRow };
+function DesignerRow({ item, open }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  return (
+    <li className={row}>
+      <Link to={`/u/${item.username}`} className="flex min-w-40 flex-1 items-center gap-3 hover:text-highlight">
+        <DesignerIdentity profile={item} />
+      </Link>
+      <div className={actions}>
+        {item.can_edit && <Button variant="outline" size="sm" onClick={() => open("edit")}>
+          {t("staff.editDesigner")}
+        </Button>}
+        {item.staff_created && <Button variant="outline" size="sm" onClick={() => open("link")}>
+          <Link2 />{t("staff.link")}
+        </Button>}
+        <Button variant="secondary" size="sm"
+          onClick={() => navigate("/createpost", { state: { postAs: item, staffSearch: search } })}>
+          <Pencil />{t("staff.postAs")}
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+const rows = { posts: PostRow, designers: DesignerRow, members: MemberRow, forums: ForumRow };
 
 export default function StaffPage() {
   const { profile, user } = useAuthStore();
@@ -205,7 +235,10 @@ function Panel({ section, available, user }) {
               </Button>
             ))}
           </div>
-          <DashboardSearch key={search} search={search} onChange={update} placeholder={t(key === "members" ? "staff.findMember" : "staff.findContent")} />
+          {key === "designers" && <Button size="sm" onClick={() => setDialog({ action: "create" })}>
+            <UserPlus />{t("create_profile.create_profile")}
+          </Button>}
+          <DashboardSearch key={search} search={search} onChange={update} placeholder={t(key === "members" || key === "designers" ? "staff.findMember" : "staff.findContent")} />
         </div>
         {isPending ? <Loading className="min-h-72" /> : isError || !data.length ? (
           <div className="grid min-h-72 place-content-center justify-items-center gap-3 rounded-2xl border border-border bg-card text-center">
@@ -224,7 +257,15 @@ function Panel({ section, available, user }) {
           </>
         )}
       </section>
-      {dialog && <StaffDialog {...dialog} section={key} close={() => setDialog(null)} />}
+      {dialog && (key === "designers" ?
+        <DesignerDialog {...dialog} close={() => setDialog(null)}
+          onSaved={profile => {
+            if (dialog.action !== "edit" || profile.username !== dialog.item.username ||
+                (search && profile.display_name !== dialog.item.display_name)) {
+              update({ search: profile.username, status: "" });
+            }
+          }} /> :
+        <StaffDialog {...dialog} section={key} close={() => setDialog(null)} />)}
     </div>
   );
 }

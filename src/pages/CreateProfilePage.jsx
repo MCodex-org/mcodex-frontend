@@ -87,6 +87,9 @@ export default function CreateProfilePage() {
               {t(errors.username || "browser.usernameHelp")}
             </p>
           </div>
+          {error === "browser.usernameTaken" && (
+            <p className="text-sm text-muted-foreground">{t("staff.signupHint")}</p>
+          )}
           {error && !errors.username && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
           <Button type="submit" className="h-11 text-[15px]">
             {t("create_profile.create_profile")}

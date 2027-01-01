@@ -53,8 +53,9 @@ export function translationData({ lang, title, output, credits, description_html
   return { lang, title: title.trim(), output: output.trim(), credits: credits.trim(), description_html, description_json };
 }
 
-export function postFormData(draft) {
+export function postFormData(draft, ownerId) {
   const data = new FormData();
+  if (ownerId) data.set("owner_id", ownerId);
   data.set("translation", JSON.stringify(translationData(draft)));
   data.set("designers", draft.designers.trim());
   for (const key of ["images", "schems", "wdl", "subs", "tags", "versions"]) {

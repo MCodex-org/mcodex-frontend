@@ -1,8 +1,33 @@
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, UserRoundCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { UserAvatar, VerifiedBadge } from "./UserAvatar";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog";
+import { DiscordIcon } from "./Brand";
+import { ContactLink } from "./SiteLinks";
+import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./ui/dialog";
+
+function ClaimProfile({ username }) {
+  const { t } = useTranslation();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm"><UserRoundCheck />{t("staff.claim")}</Button>
+      </DialogTrigger>
+      <DialogContent className="grid-cols-1">
+        <DialogTitle className="pr-6 wrap-anywhere">{t("staff.claim")} · @{username}</DialogTitle>
+        <DialogDescription className="wrap-anywhere">{t("staff.claimHint", { username })}</DialogDescription>
+        <div className="grid gap-4 rounded-xl border border-border bg-card p-4 text-sm">
+          <ContactLink />
+          <a href={import.meta.env.VITE_DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 font-medium hover:text-highlight">
+            <DiscordIcon className="size-4 text-highlight" />{t("gen.discord_server")}
+          </a>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function ProfileHeader({ profile, children }) {
   const { t, i18n } = useTranslation();
@@ -24,7 +49,11 @@ export function ProfileHeader({ profile, children }) {
           </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/75 sm:mt-2">
             <span className="font-medium wrap-anywhere">@{profile.username}</span>
-            {joined && (
+            {profile.staff_created && <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-highlight">
+              {t("staff.created")}
+            </span>}
+            {profile.staff_created && <ClaimProfile username={profile.username} />}
+            {joined && !profile.staff_created && (
               <time dateTime={profile.created_at} className="flex items-center gap-1.5 max-sm:text-xs sm:border-l sm:border-input sm:pl-4">
                 <CalendarDays className="size-4 shrink-0" />{t("browser.joined", { date: joined })}
               </time>

@@ -66,3 +66,13 @@ test("upload rules cover counts, sizes and file extensions", () => {
   assert.ok(uploadError("wdl", [{ name: "world.zip", size: 21 * 1024 * 1024 }]));
   assert.ok(uploadError("images", Array(11).fill({ type: "image/png", size: 4 })));
 });
+
+test("only an explicit posting profile changes the owner in a submission", () => {
+  const draft = { ...post, owner_id: "ignored", posted_by_staff: true };
+  assert.equal(postFormData(draft).has("owner_id"), false);
+  const delegated = postFormData(draft, "selected");
+  assert.equal(delegated.get("owner_id"), "selected");
+  assert.equal(delegated.has("posted_by_staff"), false);
+  assert.equal(delegated.get("designers"), post.designers);
+  assert.equal("owner_id" in translationData(draft), false);
+});

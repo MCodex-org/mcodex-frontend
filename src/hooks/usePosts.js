@@ -191,6 +191,7 @@ export function useCreatePost() {
   return useMutation({
     mutationFn: createPost,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["staff", "posts"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },

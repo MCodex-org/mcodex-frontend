@@ -96,7 +96,7 @@ function ReviewNotice({ post }) {
 }
 
 export function PostHeader({ post }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tagGroups = useMetaStore(state => state.tags);
   const tags = tagGroups.flatMap(group => group.tags).filter(tag => post.tags?.includes(tag.id));
   const date = post.created_at && new Date(post.created_at);
@@ -109,6 +109,9 @@ export function PostHeader({ post }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           {post.owner && <Author person={post.owner} />}
+          {post.posted_by_staff && <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-highlight">
+            {t("staff.posted")}
+          </span>}
           {date && (
             <time dateTime={post.created_at} className="text-muted-foreground">
               <span className="mr-3" aria-hidden>·</span>

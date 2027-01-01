@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Search, TriangleAlert } from "lucide-react";
 import NotFoundPage from "./NotFoundPage";
@@ -45,14 +45,15 @@ function DesignerHeader({ profile, search }) {
 export default function ProfilePage() {
   const { t } = useTranslation();
   const { username } = useParams();
-  const { data: profile, isPending, error, refetch } = useQuery({
+  const { search, state } = useLocation();
+  const { data: profile, isPending, isFetchedAfterMount, error, refetch } = useQuery({
     queryKey: ["designer", username],
     queryFn: ({ signal }) => fetchDesigner(username, signal),
     staleTime: 0,
     retry: (failures, error) => error.response?.status !== 404 && failures < 1,
   });
 
-  if (!profile) {
+  if (!profile || error?.response?.status === 404) {
     if (error?.response?.status === 404) return <NotFoundPage heading={t("profile.not_found")} back={<PostsLink />} />;
     return (
       <div className="mc-ui posts-browser grid min-h-[calc(100dvh-4rem)] place-items-center bg-background px-4 text-foreground">
@@ -68,6 +69,9 @@ export default function ProfilePage() {
     );
   }
 
+  if (profile.username !== username && isFetchedAfterMount && !error) {
+    return <Navigate replace to={{ pathname: "/u/" + profile.username, search }} state={state} />;
+  }
   return (
     <PostBrowser key={profile.id} designerId={profile.id}
       renderHeader={search => <DesignerHeader profile={profile} search={search} />} />

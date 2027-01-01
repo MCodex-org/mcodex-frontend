@@ -72,7 +72,7 @@ function ProfilePreview({ profile, draft, avatar, onAvatar, error }) {
   );
 }
 
-export default function ProfileSettings({ profile }) {
+export default function ProfileSettings({ profile, saveDesigner }) {
   const { t } = useTranslation();
   const updateProfile = useAuthStore(state => state.updateProfile);
   const queryClient = useQueryClient();
@@ -123,15 +123,19 @@ export default function ProfileSettings({ profile }) {
     const body = new FormData();
     for (const [key, value] of Object.entries(changes)) body.append(key, value);
     setSaving(true);
-    const result = await updateProfile(body);
+    const result = saveDesigner
+      ? await saveDesigner(body).then(response => response.data, err => ({ success: false, code: err.response?.data?.code }))
+      : await updateProfile(body);
     setSaving(false);
     if (!result.success) {
       if (result.code === "23505") setError("browser.usernameTaken");
+      else if (saveDesigner && result.code === "PROFILE_NOT_FOUND") setError("staff.stale");
       else if (result.code === "INVALID_AVATAR") setError("browser.invalidImage");
       else if (result.code === "AVATAR_UPLOAD_FAILED") setError("profile.error_avatar");
       else setError("browser.saveFailed");
       return;
     }
+    if (saveDesigner) return;
     reset(result.data);
     queryClient.removeQueries({ queryKey: ["designer", profile.username] });
     queryClient.setQueryData(["designer", result.data.username], result.data);
@@ -141,7 +145,7 @@ export default function ProfileSettings({ profile }) {
 
   return (
     <form noValidate onSubmit={save}>
-      <UnsavedChanges dirty={dirty} />
+      <UnsavedChanges dirty={dirty && !(saveDesigner && saving)} />
       <fieldset disabled={saving} className="grid min-w-0 grid-cols-1 items-start gap-5 md:grid-cols-[minmax(16rem,1fr)_minmax(0,1.8fr)] lg:gap-7">
         <ProfilePreview profile={profile} draft={draft} avatar={avatar} error={avatarError ? error : null}
           onAvatar={(next, problem) => {
@@ -179,7 +183,7 @@ export default function ProfileSettings({ profile }) {
               </div>
               <Textarea {...field("about")} rows={4} maxLength={300} aria-describedby="about-count" placeholder={t("browser.bioPlaceholder")} />
             </div>
-            {error === "browser.saveFailed" && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
+            {(error === "browser.saveFailed" || error === "staff.stale") && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border p-5 sm:px-8">
             <Button variant="ghost" type="button" disabled={!dirty && !error} onClick={() => reset(profile)}>

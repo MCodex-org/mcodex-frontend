@@ -2,11 +2,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link2, Plus, Settings2, Users, Video, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/stores/authStore";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Checkbox } from "../ui/checkbox";
-import { UserAvatar } from "../UserAvatar";
+import { DesignerIdentity } from "../DesignerSearch";
 import { Field, Panel } from "./Fields";
 
 function Option({ name, draft, change }) {
@@ -30,9 +29,8 @@ export function Permissions(props) {
   );
 }
 
-export function Designers({ draft, change, errors }) {
+export function Designers({ draft, change, errors, owner }) {
   const { t } = useTranslation();
-  const profile = useAuthStore(state => state.profile);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const term = draft.designers.match(/(?:^|,)\s*@([\w-]+)$/)?.[1];
@@ -45,7 +43,7 @@ export function Designers({ draft, change, errors }) {
       return response.json();
     },
   });
-  const options = open && term ? data.filter(user => user.id !== profile.id) : [];
+  const options = open && term ? data.filter(user => user.id !== owner.id) : [];
   function select(user) {
     change("designers", draft.designers.replace(/@[\w-]+$/, "@" + user.username + ", "));
     setOpen(false);
@@ -63,11 +61,7 @@ export function Designers({ draft, change, errors }) {
   return (
     <Panel title={t("post.designers")} icon={<Users />}>
       <div className="flex items-center gap-3">
-        <UserAvatar profile={profile} className="size-10" />
-        <div className="min-w-0 text-sm">
-          <p className="truncate font-semibold">{profile.display_name}</p>
-          <p className="truncate text-muted-foreground">@{profile.username}</p>
-        </div>
+        <DesignerIdentity profile={owner} />
         <span className="ml-auto text-xs text-muted-foreground">{t("gen.uploader")}</span>
       </div>
       <Field name="designers" label={t("create_post.other_designers")} error={errors.designers}>
